@@ -18,6 +18,7 @@ import { ComponentPreview } from "@/components/component-preview";
 import { CONTENT_ROOT, getContent, type Note, SITE_MODE } from "@/lib/content";
 import { moduleKey, splitLeadingImports } from "@/lib/mdx-imports";
 import { mdxModules } from "@/lib/mdx-modules.generated";
+import { rehypeHtml } from "@/lib/rehype-html";
 import { rehypeImages } from "@/lib/rehype-images";
 import { remarkObsidian } from "@/lib/remark-obsidian";
 
@@ -121,6 +122,15 @@ export async function renderNote(note: Note) {
     // Slugs and TOC read headings before KaTeX expands math into MathML + HTML; KaTeX runs
     // before Shiki so math blocks are not highlighted as code.
     rehypePlugins: [
+      // .md only: MDX parses HTML as JSX itself, and invalid tags there already fail the build.
+      ...(isMdx
+        ? []
+        : rehypeHtml({
+            onUnknownTag: (tag, line) =>
+              console.warn(
+                `⚠ ${note.file}${line ? `:${line + note.bodyLineOffset}` : ""}: unknown HTML tag <${tag}>; wrap it in backticks or write \\<${tag}>`,
+              ),
+          })),
       rehypeSlug,
       rehypeCollectHeadings(toc),
       rehypeKatex,

@@ -64,6 +64,8 @@ export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug" | "lang"> & {
   /** Path relative to the content root, for error messages and compilation. */
   file: string;
   body: string;
+  /** Lines before `body` in the file (frontmatter), to report file line numbers. */
+  bodyLineOffset: number;
   series?: SeriesNav;
 };
 
@@ -116,7 +118,8 @@ type Entry = { group: string; version: Version; /** Step order, for series steps
 
 function readNote(root: string, path: string, inSeries = false): Entry {
   const file = relative(root, path);
-  const { data, content } = matter(readFileSync(path, "utf8"));
+  const raw = readFileSync(path, "utf8");
+  const { data, content } = matter(raw);
   const parsed = frontmatterSchema.safeParse(data);
   if (!parsed.success) {
     throw new Error(`${file}: invalid frontmatter\n${z.prettifyError(parsed.error)}`);
@@ -140,7 +143,15 @@ function readNote(root: string, path: string, inSeries = false): Entry {
   return {
     // Language versions pair by (slugified) base name within one folder.
     group: join(dirname(file), slugify(base)),
-    version: { ...parsed.data, slug, lang, url, file, body: content },
+    version: {
+      ...parsed.data,
+      slug,
+      lang,
+      url,
+      file,
+      body: content,
+      bodyLineOffset: raw.split("\n").length - content.split("\n").length,
+    },
     order,
   };
 }

@@ -450,3 +450,9 @@ test("author is only allowed on books", () => {
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(/entry 1 \("X"\)[\s\S]*author/);
 });
+
+test("bodyLineOffset counts the frontmatter lines before the body", () => {
+  const root = fixture({ "notes/a.md": "---\ntitle: A\ndate: 2026-01-01\n---\nFirst body line\n" });
+
+  expect(loadContent({ root, mode: "dev" }).pages[0].bodyLineOffset).toBe(4);
+});
