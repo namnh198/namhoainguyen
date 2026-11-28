@@ -9,6 +9,7 @@ import { MermaidDiagrams } from "@/components/mermaid-diagrams";
 import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
 import { getContent, type Lang, staticParams } from "@/lib/content";
 import { renderNote } from "@/lib/markdown";
+import { SITE_NAME } from "@/lib/site";
 import "katex/dist/katex.min.css";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", vi: "Tiếng Việt" };
@@ -35,6 +36,18 @@ export function notePageMetadata(lang: Lang, slug: string): Metadata {
     alternates: {
       canonical: page.url,
       languages: Object.fromEntries(page.alternates.map((a) => [a.lang, a.url])),
+      types: { "application/rss+xml": "/rss.xml" }, // page alternates replace the layout's
+    },
+    openGraph: {
+      siteName: SITE_NAME,
+      type: "article",
+      url: page.url,
+      title: page.title,
+      description: page.description,
+      locale: page.lang === "vi" ? "vi_VN" : "en_US",
+      publishedTime: page.date.toISOString(),
+      modifiedTime: page.updated?.toISOString(),
+      tags: page.tags,
     },
   };
 }
