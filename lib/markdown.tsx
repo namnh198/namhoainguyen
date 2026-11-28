@@ -13,6 +13,7 @@ import type { ShikiTransformer } from "shiki";
 import { CodeBlock } from "@/components/code-block";
 import { CodeDiff } from "@/components/code-diff";
 import { CodeTabs } from "@/components/code-tabs";
+import { ComponentPreview } from "@/components/component-preview";
 import { CONTENT_ROOT, getContent, type Note, SITE_MODE } from "@/lib/content";
 import { splitLeadingImports } from "@/lib/mdx-imports";
 import { rehypeImages } from "@/lib/rehype-images";
@@ -52,7 +53,17 @@ const codeTitle: ShikiTransformer = {
 
 // Components that .mdx notes import from next to themselves. The glob lets the bundler see them,
 // since `evaluate` cannot resolve imports at render time.
+// shortcut: client components found here land in the note route's shared client chunk, so every note
+// page downloads all demos (tiny today); split per page (e.g. next/dynamic) once demos grow.
 const colocated = import.meta.glob<{ default: ComponentType }>("/contents/**/*.tsx");
+
+/** Loads a .tsx file next to the note (`./demo` or `./demo.tsx`); returns it and its path on disk. */
+async function loadColocated(note: Note, specifier: string) {
+  const target = posix.join("/contents", posix.dirname(note.file), specifier);
+  const key = [target, `${target}.tsx`].find((k) => k in colocated);
+  if (!key) throw new Error(`${note.file}: cannot load "${specifier}"; only colocated .tsx files are supported`);
+  return { Component: (await colocated[key]()).default, file: join(process.cwd(), key) };
+}
 
 /** Strips colocated imports from an .mdx body and loads them as MDX components. */
 async function resolveImports(note: Note) {
@@ -60,11 +71,7 @@ async function resolveImports(note: Note) {
   const components: Record<string, ComponentType> = {};
   await Promise.all(
     imports.map(async ({ name, specifier }) => {
-      const target = posix.join("/contents", posix.dirname(note.file), specifier);
-      // Accept the specifier with or without its .tsx extension.
-      const key = [target, `${target}.tsx`].find((k) => k in colocated);
-      if (!key) throw new Error(`${note.file}: cannot import "${specifier}"; only colocated .tsx files are supported`);
-      components[name] = (await colocated[key]()).default;
+      components[name] = (await loadColocated(note, specifier)).Component;
     }),
   );
   return { body, components };
@@ -112,6 +119,11 @@ export async function renderNote(note: Note) {
       }),
     ],
   });
-  // CodeTabs and CodeDiff are available in every .mdx note without an import.
-  return { content: <Content components={{ CodeTabs, CodeDiff, ...components, pre: CodeBlock }} />, toc };
+  // `<ComponentPreview src="./demo.tsx" />` resolves `src` next to this note.
+  const Preview = async ({ src, title }: { src: string; title?: string }) => (
+    <ComponentPreview {...await loadColocated(note, src)} title={title} />
+  );
+  // These are available in every .mdx note without an import.
+  const shared = { CodeTabs, CodeDiff, ComponentPreview: Preview };
+  return { content: <Content components={{ ...shared, ...components, pre: CodeBlock }} />, toc };
 }
