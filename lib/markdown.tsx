@@ -13,6 +13,7 @@ import type { ShikiTransformer } from "shiki";
 import { CodeBlock } from "@/components/code-block";
 import { CONTENT_ROOT, getContent, type Note, SITE_MODE } from "@/lib/content";
 import { splitLeadingImports } from "@/lib/mdx-imports";
+import { rehypeImages } from "@/lib/rehype-images";
 import { remarkObsidian } from "@/lib/remark-obsidian";
 
 export type TocItem = { id: string; text: string; depth: 2 | 3 };
@@ -103,6 +104,10 @@ export async function renderNote(note: Note) {
           transformers: [codeTitle],
         },
       ],
+      rehypeImages({
+        noteDir: join(CONTENT_ROOT, dirname(note.file)),
+        onMissing: (src) => console.warn(`⚠ ${note.file}: image not found: ${src}`),
+      }),
     ],
   });
   return { content: <Content components={{ ...components, pre: CodeBlock }} />, toc };
