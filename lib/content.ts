@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, extname, join, relative } from "node:path";
+import { basename, dirname, extname, join, relative } from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
 
@@ -27,16 +27,27 @@ const frontmatterSchema = z.object({
   pinned: z.boolean().default(false),
 });
 
-export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug"> & {
+export type Lang = "en" | "vi";
+
+export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug" | "lang"> & {
   slug: string;
+  lang: Lang;
   url: string;
+  /** Visible language versions of this note, English first, including this one. */
+  alternates: { lang: Lang; url: string }[];
   /** Path relative to the content root, for error messages and compilation. */
   file: string;
   body: string;
 };
 
 export type ContentIndex = {
+  /**
+   * One entry per note for lists, represented by its English version when visible, else its
+   * Vietnamese one. The entry's date, draft and pinned flags drive list order and badges.
+   */
   notes: Note[];
+  /** Every visible language version, one per page. */
+  pages: Note[];
 };
 
 /** "Docker Basics" -> "docker-basics"; strips Vietnamese diacritics. */
@@ -57,15 +68,30 @@ function listFiles(dir: string): string[] {
     .sort(); // readdir order is filesystem-dependent; keep builds deterministic
 }
 
-function readNote(root: string, path: string): Note {
+/** One language version of a note, before its siblings are known. */
+type Version = Omit<Note, "alternates">;
+
+function readNote(root: string, path: string): { group: string; version: Version } {
   const file = relative(root, path);
   const { data, content } = matter(readFileSync(path, "utf8"));
   const parsed = frontmatterSchema.safeParse(data);
   if (!parsed.success) {
     throw new Error(`${file}: invalid frontmatter\n${z.prettifyError(parsed.error)}`);
   }
-  const slug = parsed.data.slug ?? slugify(basename(path, extname(path)));
-  return { ...parsed.data, slug, url: `/${slug}`, file, body: content };
+  const name = basename(path, extname(path));
+  const suffix = name.match(/\.(en|vi)$/)?.[1] as Lang | undefined;
+  if (suffix && parsed.data.lang && suffix !== parsed.data.lang) {
+    throw new Error(`${file}: file suffix ".${suffix}" conflicts with lang "${parsed.data.lang}"`);
+  }
+  const base = suffix ? name.slice(0, -suffix.length - 1) : name;
+  const lang = suffix ?? parsed.data.lang ?? "en";
+  const slug = parsed.data.slug ?? slugify(base);
+  const url = lang === "en" ? `/${slug}` : `/vi/${slug}`;
+  return {
+    // Language versions pair by (slugified) base name within one folder.
+    group: join(dirname(file), slugify(base)),
+    version: { ...parsed.data, slug, lang, url, file, body: content },
+  };
 }
 
 /** Site-wide list order: pinned first, then newest first within each group. */
@@ -73,25 +99,43 @@ function byPinnedThenDate(a: Note, b: Note) {
   return Number(b.pinned) - Number(a.pinned) || b.date.getTime() - a.date.getTime();
 }
 
-// Checked across all notes, published or not, so dev and production agree.
-function checkSlugs(notes: Note[]) {
-  const seen = new Map<string, string>();
-  for (const { slug, file } of notes) {
-    if (!slug) throw new Error(`${file}: file name gives an empty slug; set \`slug\` in frontmatter`);
-    if (RESERVED_SLUGS.has(slug)) throw new Error(`${file}: slug "${slug}" is reserved`);
-    const other = seen.get(slug);
-    if (other) throw new Error(`duplicate slug "${slug}": ${other} and ${file}`);
-    seen.set(slug, file);
+// Checked across all versions, published or not, so dev and production agree.
+function checkVersions(entries: { group: string; version: Version }[]) {
+  const urls = new Map<string, string>();
+  const groupSlugs = new Map<string, Version>();
+  for (const { group, version: v } of entries) {
+    if (!v.slug) throw new Error(`${v.file}: file name gives an empty slug; set \`slug\` in frontmatter`);
+    if (RESERVED_SLUGS.has(v.slug)) throw new Error(`${v.file}: slug "${v.slug}" is reserved`);
+    const other = urls.get(v.url);
+    if (other) throw new Error(`duplicate URL "${v.url}": ${other} and ${v.file}`);
+    urls.set(v.url, v.file);
+    const sibling = groupSlugs.get(group);
+    if (sibling && sibling.slug !== v.slug) {
+      throw new Error(`${sibling.file} and ${v.file} must share a slug ("${sibling.slug}" vs "${v.slug}")`);
+    }
+    groupSlugs.set(group, v);
   }
 }
 
 export function loadContent({ root, mode }: { root: string; mode: Mode }): ContentIndex {
   const all = listFiles(join(root, "notes")).map((path) => readNote(root, path));
-  checkSlugs(all);
-  const notes = all
-    .filter((n) => mode === "dev" || n.publish)
-    .sort(byPinnedThenDate);
-  return { notes };
+  checkVersions(all);
+
+  const groups = new Map<string, Version[]>();
+  for (const { group, version } of all) {
+    if (mode === "dev" || version.publish) groups.set(group, [...(groups.get(group) ?? []), version]);
+  }
+
+  const notes: Note[] = [];
+  const pages: Note[] = [];
+  for (const group of groups.values()) {
+    group.sort((a, b) => Number(b.lang === "en") - Number(a.lang === "en"));
+    const alternates = group.map(({ lang, url }) => ({ lang, url }));
+    const versions = group.map((v) => ({ ...v, alternates }));
+    pages.push(...versions);
+    notes.push(versions[0]);
+  }
+  return { notes: notes.sort(byPinnedThenDate), pages: pages.sort(byPinnedThenDate) };
 }
 
 /** The site's content index: reads `contents/`, hiding unpublished notes in production builds. */

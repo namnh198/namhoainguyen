@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://namhoainguyen.com"),
   title: "Nam Hoai Nguyen",
   description: "Notes from learning and research.",
 };

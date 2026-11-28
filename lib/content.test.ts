@@ -70,24 +70,24 @@ test("frontmatter slug must be URL-safe", () => {
   expect(() => loadContent({ root, mode: "dev" })).toThrow(/notes\/a\.md: invalid frontmatter/);
 });
 
-test("duplicate slugs throw, naming both files", () => {
+test("duplicate URLs throw, naming both files", () => {
   const root = fixture({
     "notes/devops/setup.md": note("title: A\ndate: 2026-01-01"),
     "notes/react/other.md": note("title: B\ndate: 2026-01-01\nslug: setup"),
   });
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(
-    /duplicate slug "setup".*notes\/devops\/setup\.md.*notes\/react\/other\.md/,
+    /duplicate URL "\/setup".*notes\/devops\/setup\.md.*notes\/react\/other\.md/,
   );
 });
 
-test("duplicate slugs throw even when one note is unpublished", () => {
+test("duplicate URLs throw even when one note is unpublished", () => {
   const root = fixture({
     "notes/a/setup.md": note("title: A\ndate: 2026-01-01\npublish: true"),
     "notes/b/setup.md": note("title: B\ndate: 2026-01-01"),
   });
 
-  expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate slug "setup"/);
+  expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate URL "\/setup"/);
 });
 
 test.each(["vi", "series", "tags", "about", "bookmarks", "search"])("reserved slug %s throws", (slug) => {
@@ -137,5 +137,106 @@ test("pinned notes come first by date, then the rest by date", () => {
     "old-pinned",
     "newest",
     "older",
+  ]);
+});
+
+const urls = (root: string, mode: "dev" | "production" = "dev") =>
+  loadContent({ root, mode }).pages.map((p) => [p.url, p.lang]);
+
+test("language comes from the file suffix, then frontmatter lang, then English", () => {
+  const root = fixture({
+    "notes/suffix.vi.md": note("title: A\ndate: 2026-01-03"),
+    "notes/field.md": note("title: B\ndate: 2026-01-02\nlang: vi"),
+    "notes/default.md": note("title: C\ndate: 2026-01-01"),
+  });
+
+  expect(urls(root)).toEqual([
+    ["/vi/suffix", "vi"],
+    ["/vi/field", "vi"],
+    ["/default", "en"],
+  ]);
+});
+
+test("a file suffix that conflicts with frontmatter lang throws", () => {
+  const root = fixture({ "notes/x.vi.md": note("title: A\ndate: 2026-01-01\nlang: en") });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow('notes/x.vi.md: file suffix ".vi" conflicts with lang "en"');
+});
+
+test("same base name in one folder pairs into one bilingual note", () => {
+  const root = fixture({
+    "notes/docker.en.md": note("title: Docker\ndate: 2026-01-02"),
+    "notes/docker.vi.md": note("title: Docker VI\ndate: 2026-01-02"),
+    "notes/solo.md": note("title: Solo\ndate: 2026-01-01"),
+  });
+
+  const { notes, pages } = loadContent({ root, mode: "dev" });
+  expect(notes.map((n) => [n.url, n.alternates.map((a) => a.lang)])).toEqual([
+    ["/docker", ["en", "vi"]],
+    ["/solo", ["en"]],
+  ]);
+  expect(pages.find((p) => p.url === "/vi/docker")?.alternates).toEqual([
+    { lang: "en", url: "/docker" },
+    { lang: "vi", url: "/vi/docker" },
+  ]);
+});
+
+test("a Vietnamese-only note is listed and lives only under /vi/", () => {
+  const root = fixture({ "notes/chi-tieng-viet.vi.md": note("title: A\ndate: 2026-01-01") });
+
+  const { notes, pages } = loadContent({ root, mode: "dev" });
+  expect(notes.map((n) => n.url)).toEqual(["/vi/chi-tieng-viet"]);
+  expect(pages.map((p) => p.url)).toEqual(["/vi/chi-tieng-viet"]);
+});
+
+test("an unpublished translation is hidden from the switcher in production", () => {
+  const root = fixture({
+    "notes/x.en.md": note("title: A\ndate: 2026-01-01\npublish: true"),
+    "notes/x.vi.md": note("title: B\ndate: 2026-01-01"),
+  });
+
+  const { pages } = loadContent({ root, mode: "production" });
+  expect(pages.map((p) => [p.url, p.alternates.length])).toEqual([["/x", 1]]);
+});
+
+test("the two versions of a note must share a slug", () => {
+  const root = fixture({
+    "notes/x.en.md": note("title: A\ndate: 2026-01-01\nslug: one"),
+    "notes/x.vi.md": note("title: B\ndate: 2026-01-01\nslug: two"),
+  });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(/notes\/x\.en\.md and notes\/x\.vi\.md must share a slug/);
+});
+
+test("English and Vietnamese notes may share a slug when their URLs differ", () => {
+  const root = fixture({
+    "notes/a/x.md": note("title: A\ndate: 2026-01-02"),
+    "notes/b/x.vi.md": note("title: B\ndate: 2026-01-01"),
+  });
+
+  expect(urls(root)).toEqual([
+    ["/x", "en"],
+    ["/vi/x", "vi"],
+  ]);
+});
+
+test("when only the Vietnamese version is published, it represents the note alone", () => {
+  const root = fixture({
+    "notes/x.en.md": note("title: A\ndate: 2026-01-01"),
+    "notes/x.vi.md": note("title: B\ndate: 2026-01-01\npublish: true"),
+  });
+
+  const { notes } = loadContent({ root, mode: "production" });
+  expect(notes.map((n) => [n.url, n.alternates.length])).toEqual([["/vi/x", 1]]);
+});
+
+test("pairing ignores case and diacritics in file names", () => {
+  const root = fixture({
+    "notes/Docker Cơ Bản.en.md": note("title: A\ndate: 2026-01-01"),
+    "notes/docker-co-ban.vi.md": note("title: B\ndate: 2026-01-01"),
+  });
+
+  expect(loadContent({ root, mode: "dev" }).notes.map((n) => n.alternates.map((a) => a.url))).toEqual([
+    ["/docker-co-ban", "/vi/docker-co-ban"],
   ]);
 });

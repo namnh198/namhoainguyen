@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { DraftBadge, NoteDate } from "@/components/note-meta";
+import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
+import { Badge } from "@/components/ui/badge";
 import type { Note } from "@/lib/content";
 
 export function NoteList({ notes }: { notes: Note[] }) {
@@ -11,7 +12,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
           <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
             <NoteDate date={note.date} />
           </span>
-          <Link href={note.url} className="font-medium hover:underline">
+          <Link href={note.url} lang={note.lang} className="font-medium hover:underline">
             {note.pinned && (
               <span role="img" aria-label="Pinned" className="mr-1">
                 📌
@@ -19,6 +20,11 @@ export function NoteList({ notes }: { notes: Note[] }) {
             )}
             {note.title}
           </Link>
+          {note.alternates.length > 1 ? (
+            <Badge variant="secondary">{note.alternates.map((a) => a.lang.toUpperCase()).join(" · ")}</Badge>
+          ) : (
+            <LangFlag lang={note.lang} />
+          )}
           {note.draft && <DraftBadge />}
         </li>
       ))}
