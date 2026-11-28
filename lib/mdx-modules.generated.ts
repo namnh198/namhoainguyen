@@ -2,5 +2,5 @@
 export const mdxModules: Record<string, () => Promise<Record<string, unknown>>> = {
   "@/components/ui/badge": () => import("@/components/ui/badge"),
   "@/components/ui/button": () => import("@/components/ui/button"),
-  "@/contents/notes/component-preview/counter": () => import("@/contents/notes/component-preview/counter"),
+  "@/contents/notes/hello-world/counter": () => import("@/contents/notes/hello-world/counter"),
 };
