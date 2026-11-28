@@ -9,7 +9,9 @@ export function CodeDiff({ code, lang, title }: { code: string; lang: string; ti
   const kinds = lines.map((line) => (line[0] === "+" ? "add" : line[0] === "-" ? "remove" : undefined));
   return (
     <HighlightedCode
-      code={lines.map((line) => line.slice(1)).join("\n")}
+      // MDX may strip the leading space of unchanged lines, so only a real marker is removed.
+      // shortcut: MDX also strips deeper indentation of unchanged lines; move diffs to a fenced block format if indented context matters.
+      code={lines.map((line) => (/^[+\- ]/.test(line) ? line.slice(1) : line)).join("\n")}
       lang={lang}
       title={title}
       className="code-diff"

@@ -28,7 +28,7 @@ export function SeriesSidebar({ page }: { page: Note }) {
                 href={target.url}
                 lang={target.lang}
                 aria-current={current ? "page" : undefined}
-                className={cn("block hover:text-foreground", current ? "font-medium text-foreground" : "text-muted-foreground")}
+                className={cn("block hover:text-foreground", current ? "font-medium text-(--accent)" : "text-muted-foreground")}
               >
                 {i + 1}. {target.title}
               </Link>

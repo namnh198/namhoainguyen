@@ -78,7 +78,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
         <TagLinks tags={page.tags} />
       </div>
       {/* Only the note body is indexed for search; the title comes from data-pagefind-meta. */}
-      <article data-pagefind-body className="prose mt-8 max-w-none dark:prose-invert">
+      <article data-pagefind-body className="prose mt-8">
         {content}
       </article>
       {hasMermaid && <MermaidDiagrams />}
