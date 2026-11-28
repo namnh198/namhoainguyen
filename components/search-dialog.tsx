@@ -81,6 +81,7 @@ export function SearchDialog() {
       <Button
         variant="ghost"
         size="icon"
+        className="pointer-coarse:size-11"
         aria-label="Search"
         aria-keyshortcuts="Meta+K Control+K"
         title="Search (⌘K / Ctrl+K)"

@@ -10,7 +10,7 @@ export function TableOfContents({ items }: { items: TocItem[] }) {
       <ul className="mt-3 space-y-1.5">
         {items.map((item) => (
           <li key={item.id} className={item.depth === 3 ? "pl-3" : undefined}>
-            <a href={`#${item.id}`} className="text-muted-foreground hover:text-foreground">
+            <a href={`#${item.id}`} className="block text-muted-foreground hover:text-foreground pointer-coarse:py-2.5">
               {item.text}
             </a>
           </li>

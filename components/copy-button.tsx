@@ -14,7 +14,7 @@ export function CopyButton() {
       variant="ghost"
       size="icon-sm"
       aria-label="Copy code"
-      className="absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+      className="absolute top-1.5 right-1.5 opacity-0 pointer-coarse:size-11 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       onClick={async (event) => {
         const text = event.currentTarget.parentElement?.querySelector("pre")?.textContent;
         if (!text) return;

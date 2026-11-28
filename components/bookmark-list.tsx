@@ -19,7 +19,7 @@ export function BookmarkList({ groups, tags }: { groups: BookmarkGroup[]; tags: 
       {tags.length > 0 && (
         <div role="group" aria-label="Filter by tag" className="mt-6 flex flex-wrap gap-2">
           {[null, ...tags].map((t) => (
-            <Button key={t ?? "all"} size="sm" variant={tag === t ? "default" : "outline"} aria-pressed={tag === t} onClick={() => setTag(t)}>
+            <Button key={t ?? "all"} size="sm" className="pointer-coarse:h-11" variant={tag === t ? "default" : "outline"} aria-pressed={tag === t} onClick={() => setTag(t)}>
               {t ? `#${t}` : "All"}
             </Button>
           ))}
