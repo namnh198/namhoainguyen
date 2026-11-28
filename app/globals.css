@@ -136,3 +136,40 @@
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
 }
+
+/* Obsidian: unresolved wikilinks (dev only) and callouts. */
+.wikilink-broken {
+  color: var(--destructive);
+  text-decoration: line-through;
+}
+
+.callout {
+  --callout: var(--muted-foreground);
+  margin-block: 1.5em;
+  border-left: 4px solid var(--callout);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--callout) 8%, transparent);
+  padding: 0.75em 1em;
+}
+.callout > :first-child {
+  margin-top: 0;
+}
+.callout > :last-child {
+  margin-bottom: 0;
+}
+.callout .callout-title {
+  font-weight: 600;
+  color: var(--callout);
+}
+.callout:is([data-callout="note"], [data-callout="info"], [data-callout="abstract"], [data-callout="todo"]) {
+  --callout: oklch(0.6 0.15 250);
+}
+.callout:is([data-callout="tip"], [data-callout="success"], [data-callout="check"], [data-callout="done"]) {
+  --callout: oklch(0.6 0.14 155);
+}
+.callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"], [data-callout="question"]) {
+  --callout: oklch(0.7 0.15 70);
+}
+.callout:is([data-callout="danger"], [data-callout="error"], [data-callout="bug"], [data-callout="failure"]) {
+  --callout: var(--destructive);
+}

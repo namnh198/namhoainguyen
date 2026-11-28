@@ -1,7 +1,7 @@
 import { evaluate } from "@mdx-js/mdx";
 import rehypeShiki from "@shikijs/rehype";
 import type { Element, ElementContent, Root } from "hast";
-import { posix } from "node:path";
+import { dirname, join, posix } from "node:path";
 import type { ComponentType } from "react";
 import * as runtime from "react/jsx-runtime";
 import rehypeKatex from "rehype-katex";
@@ -11,8 +11,9 @@ import remarkMath from "remark-math";
 import type { ShikiTransformer } from "shiki";
 
 import { CodeBlock } from "@/components/code-block";
-import type { Note } from "@/lib/content";
+import { CONTENT_ROOT, getContent, type Note, SITE_MODE } from "@/lib/content";
 import { splitLeadingImports } from "@/lib/mdx-imports";
+import { remarkObsidian } from "@/lib/remark-obsidian";
 
 export type TocItem = { id: string; text: string; depth: 2 | 3 };
 
@@ -75,7 +76,17 @@ export async function renderNote(note: Note) {
     ...runtime,
     // Plain .md is parsed as Markdown, so stray `<` or `{` in prose never break the build.
     format: isMdx ? "mdx" : "md",
-    remarkPlugins: [remarkGfm, remarkMath],
+    remarkPlugins: [
+      remarkGfm,
+      remarkMath,
+      remarkObsidian({
+        resolveLink: (target) => getContent().resolveLink(target, note.lang),
+        noteDir: join(CONTENT_ROOT, dirname(note.file)),
+        mode: SITE_MODE,
+        // Every published page renders during the build, so this reports each reachable broken link.
+        onBroken: SITE_MODE === "production" ? (t) => console.warn(`⚠ ${note.file}: unresolved wikilink [[${t}]]`) : undefined,
+      }),
+    ],
     // Slugs and TOC read headings before KaTeX expands math into MathML + HTML; KaTeX runs
     // before Shiki so math blocks are not highlighted as code.
     rehypePlugins: [

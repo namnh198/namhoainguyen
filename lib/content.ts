@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
+import { slug as headingSlug } from "github-slugger";
 import matter from "gray-matter";
 import { cache } from "react";
 import { z } from "zod";
@@ -63,6 +64,11 @@ export type ContentIndex = {
   tags: Tag[];
   /** Series with at least one visible step, sorted by title; steps are list entries in order. */
   series: Series[];
+  /**
+   * Resolves an Obsidian wikilink target (`note`, `note.vi`, `folder/note.md`, `note#Heading`) by
+   * slug or file name to a visible page URL, preferring `fromLang`. Undefined when nothing matches.
+   */
+  resolveLink: (target: string, fromLang: Lang) => string | undefined;
 };
 
 export type Tag = { slug: string; name: string; notes: Note[] };
@@ -235,9 +241,34 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
     return steps.length ? [{ ...meta, steps: steps.map((versions) => versions[0]) }] : [];
   });
 
+  // Group keys end in the slugified file base name, so links match by file name or slug.
+  const linkTargets = new Map<string, Note[]>();
+  for (const [key, versions] of byGroup) {
+    for (const name of [basename(key), versions[0].slug]) if (!linkTargets.has(name)) linkTargets.set(name, versions);
+  }
+  const resolveLink = (target: string, fromLang: Lang) => {
+    const hash = target.indexOf("#");
+    const path = hash < 0 ? target : target.slice(0, hash);
+    const name = basename(path).replace(/\.mdx?$/, "");
+    const suffix = name.match(/\.(en|vi)$/)?.[1] as Lang | undefined;
+    const key = slugify(suffix ? name.slice(0, -3) : name);
+    // Obsidian links series steps by their real file name, numeric prefix included.
+    const versions = linkTargets.get(key) ?? linkTargets.get(key.replace(/^\d+-/, ""));
+    if (!versions) return undefined;
+    const lang = suffix ?? fromLang;
+    const { url } = versions.find((v) => v.lang === lang) ?? versions[0];
+    return hash < 0 ? url : `${url}#${headingSlug(target.slice(hash + 1))}`;
+  };
+
   const pages = [...byGroup.values()].flat().sort(byPinnedThenDate);
   const notes = [...byGroup.values()].map((versions) => versions[0]).sort(byPinnedThenDate);
-  return { notes, pages, tags: indexTags(notes), series: series.sort((a, b) => a.title.localeCompare(b.title)) };
+  return {
+    notes,
+    pages,
+    tags: indexTags(notes),
+    series: series.sort((a, b) => a.title.localeCompare(b.title)),
+    resolveLink,
+  };
 }
 
 function indexTags(notes: Note[]): Tag[] {
@@ -254,18 +285,18 @@ function indexTags(notes: Note[]): Tag[] {
   return [...tags.values()].sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-const loadSiteContent = () =>
-  loadContent({
-    root: join(process.cwd(), "contents"),
-    mode: process.env.NODE_ENV === "production" ? "production" : "dev",
-  });
+/** Where the site's notes live, and whether unpublished ones are hidden (production builds). */
+export const CONTENT_ROOT = join(process.cwd(), "contents");
+export const SITE_MODE: Mode = process.env.NODE_ENV === "production" ? "production" : "dev";
+
+const loadSiteContent = () => loadContent({ root: CONTENT_ROOT, mode: SITE_MODE });
 // Dev: read once per request so edits show on reload. Production build: content is fixed, read once.
 const loadPerRequest = cache(loadSiteContent);
 let built: ContentIndex | undefined;
 
 /** The site's content index: reads `contents/`, hiding unpublished notes in production builds. */
 export function getContent() {
-  if (process.env.NODE_ENV !== "production") return loadPerRequest();
+  if (SITE_MODE === "dev") return loadPerRequest();
   return (built ??= loadSiteContent());
 }
 

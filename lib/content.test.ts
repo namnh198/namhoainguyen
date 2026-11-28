@@ -372,3 +372,38 @@ test("files in sub-folders of a series are not steps", () => {
 
   expect(loadContent({ root, mode: "dev" }).pages.map((p) => p.slug)).toEqual(["a"]);
 });
+
+test("wikilinks resolve by slug or file name, preferring the reader's language", () => {
+  const root = fixture({
+    "notes/Docker Basics.en.md": note("title: A\ndate: 2026-01-01\nslug: docker"),
+    "notes/Docker Basics.vi.md": note("title: B\ndate: 2026-01-01\nslug: docker"),
+    "notes/only-en.md": note("title: C\ndate: 2026-01-01"),
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-install.md": note("title: D\ndate: 2026-01-01"),
+  });
+
+  const { resolveLink } = loadContent({ root, mode: "dev" });
+  expect(resolveLink("docker", "en")).toBe("/docker");
+  expect(resolveLink("Docker Basics", "vi")).toBe("/vi/docker");
+  expect(resolveLink("docker.vi", "en")).toBe("/vi/docker");
+  expect(resolveLink("folder/Docker Basics.md", "en")).toBe("/docker");
+  expect(resolveLink("only-en", "vi")).toBe("/only-en");
+  expect(resolveLink("install", "en")).toBe("/install");
+  expect(resolveLink("docker#Cài đặt nhanh", "en")).toBe("/docker#cài-đặt-nhanh");
+});
+
+test("wikilinks to missing or unpublished notes are unresolved", () => {
+  const root = fixture({ "notes/draft.md": note("title: A\ndate: 2026-01-01") });
+
+  expect(loadContent({ root, mode: "production" }).resolveLink("draft", "en")).toBeUndefined();
+  expect(loadContent({ root, mode: "dev" }).resolveLink("nope", "en")).toBeUndefined();
+});
+
+test("wikilinks may use a series step's real file name, prefix included", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-install.md": note("title: D\ndate: 2026-01-01"),
+  });
+
+  expect(loadContent({ root, mode: "dev" }).resolveLink("01-install", "en")).toBe("/install");
+});
