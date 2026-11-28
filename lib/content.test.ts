@@ -69,3 +69,35 @@ test("frontmatter slug must be URL-safe", () => {
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(/notes\/a\.md: invalid frontmatter/);
 });
+
+test("duplicate slugs throw, naming both files", () => {
+  const root = fixture({
+    "notes/devops/setup.md": note("title: A\ndate: 2026-01-01"),
+    "notes/react/other.md": note("title: B\ndate: 2026-01-01\nslug: setup"),
+  });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(
+    /duplicate slug "setup".*notes\/devops\/setup\.md.*notes\/react\/other\.md/,
+  );
+});
+
+test("duplicate slugs throw even when one note is unpublished", () => {
+  const root = fixture({
+    "notes/a/setup.md": note("title: A\ndate: 2026-01-01\npublish: true"),
+    "notes/b/setup.md": note("title: B\ndate: 2026-01-01"),
+  });
+
+  expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate slug "setup"/);
+});
+
+test.each(["vi", "series", "tags", "about", "bookmarks", "search"])("reserved slug %s throws", (slug) => {
+  const root = fixture({ [`notes/${slug}.md`]: note("title: A\ndate: 2026-01-01") });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(`notes/${slug}.md: slug "${slug}" is reserved`);
+});
+
+test("a file name that slugifies to nothing throws instead of shadowing the home page", () => {
+  const root = fixture({ "notes/!!!.md": note("title: A\ndate: 2026-01-01") });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow("notes/!!!.md: file name gives an empty slug");
+});

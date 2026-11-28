@@ -5,6 +5,12 @@ import { z } from "zod";
 
 export type Mode = "dev" | "production";
 
+/**
+ * Top-level routes a note slug must not shadow. Add new top-level routes here.
+ * The `.xml` entries cannot be produced by the slug rules today; kept so the list mirrors the routes.
+ */
+const RESERVED_SLUGS = new Set(["vi", "series", "tags", "about", "bookmarks", "search", "rss.xml", "sitemap.xml"]);
+
 const frontmatterSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
@@ -47,7 +53,8 @@ export function slugify(name: string) {
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((e) => e.isFile() && [".md", ".mdx"].includes(extname(e.name)))
-    .map((e) => join(e.parentPath, e.name));
+    .map((e) => join(e.parentPath, e.name))
+    .sort(); // readdir order is filesystem-dependent; keep builds deterministic
 }
 
 function readNote(root: string, path: string): Note {
@@ -61,9 +68,22 @@ function readNote(root: string, path: string): Note {
   return { ...parsed.data, slug, url: `/${slug}`, file, body: content };
 }
 
+// Checked across all notes, published or not, so dev and production agree.
+function checkSlugs(notes: Note[]) {
+  const seen = new Map<string, string>();
+  for (const { slug, file } of notes) {
+    if (!slug) throw new Error(`${file}: file name gives an empty slug; set \`slug\` in frontmatter`);
+    if (RESERVED_SLUGS.has(slug)) throw new Error(`${file}: slug "${slug}" is reserved`);
+    const other = seen.get(slug);
+    if (other) throw new Error(`duplicate slug "${slug}": ${other} and ${file}`);
+    seen.set(slug, file);
+  }
+}
+
 export function loadContent({ root, mode }: { root: string; mode: Mode }): ContentIndex {
-  const notes = listFiles(join(root, "notes"))
-    .map((path) => readNote(root, path))
+  const all = listFiles(join(root, "notes")).map((path) => readNote(root, path));
+  checkSlugs(all);
+  const notes = all
     .filter((n) => mode === "dev" || n.publish)
     .sort((a, b) => b.date.getTime() - a.date.getTime());
   return { notes };
