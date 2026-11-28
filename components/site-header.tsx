@@ -9,7 +9,12 @@ export function SiteHeader() {
         <Link href="/" className="font-heading font-semibold">
           Nam Hoai Nguyen
         </Link>
-        <ThemeToggle />
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/series" className="text-muted-foreground hover:text-foreground">
+            Series
+          </Link>
+          <ThemeToggle />
+        </nav>
       </div>
     </header>
   );

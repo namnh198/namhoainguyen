@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import matter from "gray-matter";
+import { cache } from "react";
 import { z } from "zod";
 
 export type Mode = "dev" | "production";
@@ -27,7 +28,16 @@ const frontmatterSchema = z.object({
   pinned: z.boolean().default(false),
 });
 
+const seriesSchema = z.object({ title: z.string(), description: z.string().optional() });
+
 export type Lang = "en" | "vi";
+
+type Link = { title: string; url: string };
+
+/** Where a page sits in its series, after hidden steps are removed. */
+export type SeriesNav = { slug: string; title: string; url: string; step: number; total: number; prev?: Link; next?: Link };
+
+export type Series = z.infer<typeof seriesSchema> & { slug: string; url: string; steps: Note[] };
 
 export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug" | "lang"> & {
   slug: string;
@@ -38,6 +48,7 @@ export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug" | "lang"> & {
   /** Path relative to the content root, for error messages and compilation. */
   file: string;
   body: string;
+  series?: SeriesNav;
 };
 
 export type ContentIndex = {
@@ -50,6 +61,8 @@ export type ContentIndex = {
   pages: Note[];
   /** Tags of visible list entries, sorted by slug; each tag's notes use the list order. */
   tags: Tag[];
+  /** Series with at least one visible step, sorted by title; steps are list entries in order. */
+  series: Series[];
 };
 
 export type Tag = { slug: string; name: string; notes: Note[] };
@@ -66,6 +79,7 @@ export function slugify(name: string) {
 }
 
 function listFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((e) => e.isFile() && [".md", ".mdx"].includes(extname(e.name)))
     .map((e) => join(e.parentPath, e.name))
@@ -75,7 +89,9 @@ function listFiles(dir: string): string[] {
 /** One language version of a note, before its siblings are known. */
 type Version = Omit<Note, "alternates">;
 
-function readNote(root: string, path: string): { group: string; version: Version } {
+type Entry = { group: string; version: Version; /** Step order, for series steps. */ order?: number };
+
+function readNote(root: string, path: string, inSeries = false): Entry {
   const file = relative(root, path);
   const { data, content } = matter(readFileSync(path, "utf8"));
   const parsed = frontmatterSchema.safeParse(data);
@@ -87,7 +103,14 @@ function readNote(root: string, path: string): { group: string; version: Version
   if (suffix && parsed.data.lang && suffix !== parsed.data.lang) {
     throw new Error(`${file}: file suffix ".${suffix}" conflicts with lang "${parsed.data.lang}"`);
   }
-  const base = suffix ? name.slice(0, -suffix.length - 1) : name;
+  let base = suffix ? name.slice(0, -suffix.length - 1) : name;
+  let order: number | undefined;
+  if (inSeries) {
+    const match = base.match(/^(\d+)-(.+)$/);
+    if (!match) throw new Error(`${file}: series steps need a numeric prefix like "01-"`);
+    order = Number(match[1]);
+    base = match[2];
+  }
   const lang = suffix ?? parsed.data.lang ?? "en";
   const slug = parsed.data.slug ?? slugify(base);
   const url = lang === "en" ? `/${slug}` : `/vi/${slug}`;
@@ -95,7 +118,39 @@ function readNote(root: string, path: string): { group: string; version: Version
     // Language versions pair by (slugified) base name within one folder.
     group: join(dirname(file), slugify(base)),
     version: { ...parsed.data, slug, lang, url, file, body: content },
+    order,
   };
+}
+
+type SeriesMeta = Omit<Series, "steps">;
+
+/** Each folder under `series/` is a series: `index.md` holds its metadata, other files are steps. */
+function readSeries(root: string): { meta: SeriesMeta; entries: Entry[] }[] {
+  const dir = join(root, "series");
+  if (!existsSync(dir)) return [];
+  const slugs = new Map<string, string>();
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort()
+    .map((name) => {
+      const folder = join(dir, name);
+      const rel = relative(root, folder);
+      const indexPath = join(folder, "index.md");
+      if (!existsSync(indexPath)) throw new Error(`${rel}: missing index.md`);
+      const parsed = seriesSchema.safeParse(matter(readFileSync(indexPath, "utf8")).data);
+      if (!parsed.success) throw new Error(`${rel}/index.md: invalid frontmatter\n${z.prettifyError(parsed.error)}`);
+      const slug = slugify(name);
+      if (!slug) throw new Error(`${rel}: folder name gives an empty series slug`);
+      const other = slugs.get(slug);
+      if (other) throw new Error(`duplicate series "${slug}": ${other} and ${rel}`);
+      slugs.set(slug, rel);
+      // Direct children only: sub-folders (e.g. attachments) hold no steps.
+      const steps = listFiles(folder).filter((path) => path !== indexPath && dirname(path) === folder);
+      const entries = steps.map((path) => readNote(root, path, true));
+      checkStepOrder(entries);
+      return { meta: { ...parsed.data, slug, url: `/series/${slug}` }, entries };
+    });
 }
 
 /** Site-wide list order: pinned first, then newest first within each group. */
@@ -103,8 +158,26 @@ function byPinnedThenDate(a: Note, b: Note) {
   return Number(b.pinned) - Number(a.pinned) || b.date.getTime() - a.date.getTime();
 }
 
+/** Each step number belongs to one step, and a step's language versions share it. */
+function checkStepOrder(entries: Entry[]) {
+  const byOrder = new Map<number, Entry>();
+  const byGroup = new Map<string, Entry>();
+  for (const entry of entries) {
+    const sibling = byGroup.get(entry.group);
+    if (sibling && sibling.order !== entry.order) {
+      throw new Error(`${sibling.version.file} and ${entry.version.file} must share a step number`);
+    }
+    byGroup.set(entry.group, entry);
+    const other = byOrder.get(entry.order!);
+    if (other && other.group !== entry.group) {
+      throw new Error(`${other.version.file} and ${entry.version.file} share step number ${entry.order}`);
+    }
+    byOrder.set(entry.order!, entry);
+  }
+}
+
 // Checked across all versions, published or not, so dev and production agree.
-function checkVersions(entries: { group: string; version: Version }[]) {
+function checkVersions(entries: Entry[]) {
   const urls = new Map<string, string>();
   const groupSlugs = new Map<string, Version>();
   for (const { group, version: v } of entries) {
@@ -122,7 +195,11 @@ function checkVersions(entries: { group: string; version: Version }[]) {
 }
 
 export function loadContent({ root, mode }: { root: string; mode: Mode }): ContentIndex {
-  const all = listFiles(join(root, "notes")).map((path) => readNote(root, path));
+  const seriesFolders = readSeries(root);
+  const all = [
+    ...listFiles(join(root, "notes")).map((path) => readNote(root, path)),
+    ...seriesFolders.flatMap((s) => s.entries),
+  ];
   checkVersions(all);
 
   const groups = new Map<string, Version[]>();
@@ -130,17 +207,37 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
     if (mode === "dev" || version.publish) groups.set(group, [...(groups.get(group) ?? []), version]);
   }
 
-  const notes: Note[] = [];
-  const pages: Note[] = [];
-  for (const group of groups.values()) {
+  const byGroup = new Map<string, Note[]>();
+  for (const [key, group] of groups) {
     group.sort((a, b) => Number(b.lang === "en") - Number(a.lang === "en"));
     const alternates = group.map(({ lang, url }) => ({ lang, url }));
-    const versions = group.map((v) => ({ ...v, alternates }));
-    pages.push(...versions);
-    notes.push(versions[0]);
+    byGroup.set(
+      key,
+      group.map((v) => ({ ...v, alternates })),
+    );
   }
-  notes.sort(byPinnedThenDate);
-  return { notes, pages: pages.sort(byPinnedThenDate), tags: indexTags(notes) };
+
+  const series = seriesFolders.flatMap(({ meta, entries }) => {
+    // One step per language group, in prefix order; hidden groups drop out, renumbering the rest.
+    const stepGroups = new Set(entries.toSorted((a, b) => a.order! - b.order!).map((e) => e.group));
+    const steps = [...stepGroups].filter((key) => byGroup.has(key)).map((key) => byGroup.get(key)!);
+    steps.forEach((versions, i) => {
+      for (const page of versions) {
+        // Link to the neighbour in this page's language when it exists.
+        const link = (neighbour?: Note[]) => {
+          const v = neighbour && (neighbour.find((n) => n.lang === page.lang) ?? neighbour[0]);
+          return v && { title: v.title, url: v.url };
+        };
+        const { slug, title, url } = meta;
+        page.series = { slug, title, url, step: i + 1, total: steps.length, prev: link(steps[i - 1]), next: link(steps[i + 1]) };
+      }
+    });
+    return steps.length ? [{ ...meta, steps: steps.map((versions) => versions[0]) }] : [];
+  });
+
+  const pages = [...byGroup.values()].flat().sort(byPinnedThenDate);
+  const notes = [...byGroup.values()].map((versions) => versions[0]).sort(byPinnedThenDate);
+  return { notes, pages, tags: indexTags(notes), series: series.sort((a, b) => a.title.localeCompare(b.title)) };
 }
 
 function indexTags(notes: Note[]): Tag[] {
@@ -157,12 +254,19 @@ function indexTags(notes: Note[]): Tag[] {
   return [...tags.values()].sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-/** The site's content index: reads `contents/`, hiding unpublished notes in production builds. */
-export function getContent() {
-  return loadContent({
+const loadSiteContent = () =>
+  loadContent({
     root: join(process.cwd(), "contents"),
     mode: process.env.NODE_ENV === "production" ? "production" : "dev",
   });
+// Dev: read once per request so edits show on reload. Production build: content is fixed, read once.
+const loadPerRequest = cache(loadSiteContent);
+let built: ContentIndex | undefined;
+
+/** The site's content index: reads `contents/`, hiding unpublished notes in production builds. */
+export function getContent() {
+  if (process.env.NODE_ENV !== "production") return loadPerRequest();
+  return (built ??= loadSiteContent());
 }
 
 /**

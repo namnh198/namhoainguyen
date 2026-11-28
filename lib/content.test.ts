@@ -254,3 +254,121 @@ test("tag index lists visible notes per tag with the shared ordering; first spel
     ["docker", "docker", ["b", "a"]],
   ]);
 });
+
+const seriesIndex = (title: string) => `---\ntitle: ${title}\ndescription: About ${title}\n---\n`;
+
+test("a folder with index.md is a series; steps order by numeric prefix, stripped from slugs", () => {
+  const root = fixture({
+    "series/Docker From Zero/index.md": seriesIndex("Docker from Zero"),
+    "series/Docker From Zero/02-images.md": note("title: Images\ndate: 2026-01-01"),
+    "series/Docker From Zero/01-install.md": note("title: Install\ndate: 2026-01-02"),
+    "series/Docker From Zero/10-compose.md": note("title: Compose\ndate: 2026-01-03"),
+  });
+
+  const { series, pages } = loadContent({ root, mode: "dev" });
+  expect(series.map((s) => [s.slug, s.title, s.description, s.url, s.steps.map((n) => n.slug)])).toEqual([
+    ["docker-from-zero", "Docker from Zero", "About Docker from Zero", "/series/docker-from-zero", ["install", "images", "compose"]],
+  ]);
+  const images = pages.find((p) => p.slug === "images");
+  expect(images?.series).toEqual({
+    slug: "docker-from-zero",
+    title: "Docker from Zero",
+    url: "/series/docker-from-zero",
+    step: 2,
+    total: 3,
+    prev: { title: "Install", url: "/install" },
+    next: { title: "Compose", url: "/compose" },
+  });
+});
+
+test("unpublished steps are hidden and the rest renumbered in production", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.md": note("title: A\ndate: 2026-01-01\npublish: true"),
+    "series/s/02-b.md": note("title: B\ndate: 2026-01-01"),
+    "series/s/03-c.md": note("title: C\ndate: 2026-01-01\npublish: true"),
+  });
+
+  const { pages } = loadContent({ root, mode: "production" });
+  expect(pages.map((p) => [p.slug, p.series?.step, p.series?.total, p.series?.prev?.url, p.series?.next?.url])).toEqual([
+    ["a", 1, 2, undefined, "/c"],
+    ["c", 2, 2, "/a", undefined],
+  ]);
+});
+
+test("a series with no visible steps is hidden", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.md": note("title: A\ndate: 2026-01-01"),
+  });
+
+  expect(loadContent({ root, mode: "production" }).series).toEqual([]);
+});
+
+test("standalone notes have no series", () => {
+  const root = fixture({ "notes/a.md": note("title: A\ndate: 2026-01-01") });
+
+  expect(loadContent({ root, mode: "dev" }).pages[0].series).toBeUndefined();
+});
+
+test("series steps need a numeric prefix", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/intro.md": note("title: A\ndate: 2026-01-01"),
+  });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow('series/s/intro.md: series steps need a numeric prefix like "01-"');
+});
+
+test("a series folder without index.md throws", () => {
+  const root = fixture({ "series/s/01-a.md": note("title: A\ndate: 2026-01-01") });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow("series/s: missing index.md");
+});
+
+test("bilingual steps link prev/next in the same language when available", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.en.md": note("title: A\ndate: 2026-01-01"),
+    "series/s/01-a.vi.md": note("title: A vi\ndate: 2026-01-01"),
+    "series/s/02-b.en.md": note("title: B\ndate: 2026-01-01"),
+    "series/s/02-b.vi.md": note("title: B vi\ndate: 2026-01-01"),
+    "series/s/03-c.md": note("title: C\ndate: 2026-01-01"),
+  });
+
+  const vi = loadContent({ root, mode: "dev" }).pages.find((p) => p.url === "/vi/b");
+  expect([vi?.series?.prev, vi?.series?.next]).toEqual([
+    { title: "A vi", url: "/vi/a" },
+    { title: "C", url: "/c" },
+  ]);
+});
+
+test("two steps with the same prefix throw", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.md": note("title: A\ndate: 2026-01-01"),
+    "series/s/01-b.md": note("title: B\ndate: 2026-01-01"),
+  });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow('series/s/01-a.md and series/s/01-b.md share step number 1');
+});
+
+test("language versions of a step must share its prefix", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.en.md": note("title: A\ndate: 2026-01-01"),
+    "series/s/02-a.vi.md": note("title: A\ndate: 2026-01-01"),
+  });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow('series/s/01-a.en.md and series/s/02-a.vi.md must share a step number');
+});
+
+test("files in sub-folders of a series are not steps", () => {
+  const root = fixture({
+    "series/s/index.md": seriesIndex("S"),
+    "series/s/01-a.md": note("title: A\ndate: 2026-01-01"),
+    "series/s/attachments/readme.md": note("title: R\ndate: 2026-01-01"),
+  });
+
+  expect(loadContent({ root, mode: "dev" }).pages.map((p) => p.slug)).toEqual(["a"]);
+});

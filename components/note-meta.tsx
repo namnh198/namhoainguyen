@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { Lang } from "@/lib/content";
+import type { Lang, Note } from "@/lib/content";
 
 export function NoteDate({ date }: { date: Date }) {
   // Bare YAML dates parse as UTC midnight, so the UTC calendar day is the authored day.
@@ -18,4 +18,10 @@ export function LangFlag({ lang }: { lang: Lang }) {
       🇻🇳
     </span>
   );
+}
+
+/** "EN · VI" for bilingual notes, else the flag for non-English ones. */
+export function LangLabel({ note }: { note: Note }) {
+  if (note.alternates.length < 2) return <LangFlag lang={note.lang} />;
+  return <Badge variant="secondary">{note.alternates.map((a) => a.lang.toUpperCase()).join(" · ")}</Badge>;
 }
