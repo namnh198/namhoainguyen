@@ -1,0 +1,11 @@
+{
+  "name": "namhoainguyen",
+  "compatibility_date": "2026-11-28",
+  // Static assets only: `npm run build` writes the site and its Pagefind index to out/.
+  "assets": {
+    "directory": "./out",
+    // Serves /x from x.html, matching the site's links and search result URLs.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

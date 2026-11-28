@@ -43,3 +43,17 @@ Search uses [Pagefind](https://pagefind.app), which indexes the static export af
 npm run build     # next build, then pagefind indexes out/
 npm run preview   # serves out/ with the index at http://localhost:1414
 ```
+
+## Deploy (Cloudflare Workers)
+
+The site is a static export served by Cloudflare Workers static assets (`wrangler.jsonc`, assets from `out/`).
+
+1. Push the repo to GitHub.
+2. Cloudflare dashboard → Workers & Pages → Create → Import a repository → pick the repo.
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Production branch: `main` (other branches get preview URLs)
+3. Worker → Settings → Domains & Routes → Add → Custom domain → `namhoainguyen.com`.
+4. Web Analytics: Cloudflare dashboard → Web Analytics → Add a site → copy the token, then add the build variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` (Worker → Settings → Build → Variables) and redeploy.
+
+The build needs network access (Google Fonts, bookmark favicons). Node version is pinned in `.node-version`.
