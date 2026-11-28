@@ -11,6 +11,8 @@ import remarkMath from "remark-math";
 import type { ShikiTransformer } from "shiki";
 
 import { CodeBlock } from "@/components/code-block";
+import { CodeDiff } from "@/components/code-diff";
+import { CodeTabs } from "@/components/code-tabs";
 import { CONTENT_ROOT, getContent, type Note, SITE_MODE } from "@/lib/content";
 import { splitLeadingImports } from "@/lib/mdx-imports";
 import { rehypeImages } from "@/lib/rehype-images";
@@ -110,5 +112,6 @@ export async function renderNote(note: Note) {
       }),
     ],
   });
-  return { content: <Content components={{ ...components, pre: CodeBlock }} />, toc };
+  // CodeTabs and CodeDiff are available in every .mdx note without an import.
+  return { content: <Content components={{ CodeTabs, CodeDiff, ...components, pre: CodeBlock }} />, toc };
 }

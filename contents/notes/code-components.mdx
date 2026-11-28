@@ -1,0 +1,33 @@
+---
+title: Code components
+date: 2026-11-28
+---
+
+A sample of the MDX code components. It is not published, so it only shows in `next dev`.
+
+## Tabs
+
+<CodeTabs>
+
+```bash title="npm"
+npm install shiki
+```
+
+```bash title="pnpm"
+pnpm add shiki
+```
+
+</CodeTabs>
+
+## Diff
+
+<CodeDiff
+  lang="ts"
+  title="config.ts"
+  code={`
+ export const config = {
+-  output: "standalone",
++  output: "export",
+ };
+`}
+/>

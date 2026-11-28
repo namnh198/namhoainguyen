@@ -173,3 +173,61 @@
 .callout:is([data-callout="danger"], [data-callout="error"], [data-callout="bug"], [data-callout="failure"]) {
   --callout: var(--destructive);
 }
+
+/* <CodeTabs>: radio + label + panel triples; the checked radio shows its panel. */
+.code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 0;
+}
+.code-tabs > label {
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.code-tabs > input:checked + label {
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+.code-tabs > input:focus-visible + label {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.code-tabs > .code-tab-panel {
+  display: none;
+  order: 1;
+  width: 100%;
+}
+.code-tabs > input:checked + label + .code-tab-panel {
+  display: block;
+}
+.code-tabs .code-tab-panel > figure {
+  margin-top: 0;
+}
+
+/* <CodeDiff> line markers. */
+.code-diff .line {
+  display: inline-block;
+  width: 100%;
+  padding-inline: 1rem;
+}
+.code-diff .line.diff.add {
+  background: color-mix(in oklch, oklch(0.65 0.15 150) 18%, transparent);
+}
+.code-diff .line.diff.remove {
+  background: color-mix(in oklch, var(--destructive) 18%, transparent);
+  opacity: 0.8;
+}
+.code-diff .line.diff.add::before {
+  content: "+";
+  margin-left: -0.75rem;
+  position: absolute;
+}
+.code-diff .line.diff.remove::before {
+  content: "-";
+  margin-left: -0.75rem;
+  position: absolute;
+}
