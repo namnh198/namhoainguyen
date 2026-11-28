@@ -1,6 +1,7 @@
 import { evaluate } from "@mdx-js/mdx";
 import rehypeShiki from "@shikijs/rehype";
 import type { Element, ElementContent, Root } from "hast";
+import type { Root as MdastRoot, RootContent } from "mdast";
 import { dirname, join, posix } from "node:path";
 import type { ComponentType } from "react";
 import * as runtime from "react/jsx-runtime";
@@ -43,6 +44,27 @@ function rehypeCollectHeadings(toc: TocItem[]) {
   };
 }
 
+/** Turns ```mermaid fences into diagram placeholders (rendered in the browser) and reports any. */
+function remarkMermaid(found: { mermaid: boolean }) {
+  return () => (tree: MdastRoot) => {
+    const walk = (nodes: RootContent[]) => {
+      nodes.forEach((node, i) => {
+        if (node.type === "code" && node.lang === "mermaid") {
+          found.mermaid = true;
+          nodes[i] = {
+            type: "paragraph",
+            data: { hName: "div", hProperties: { className: ["mermaid-diagram"] } },
+            children: [{ type: "text", value: node.value }],
+          };
+        } else if ("children" in node) {
+          walk(node.children as RootContent[]);
+        }
+      });
+    };
+    walk(tree.children);
+  };
+}
+
 /** Moves `title="…"` from the code fence meta onto `<pre data-title>` for `CodeBlock`. */
 const codeTitle: ShikiTransformer = {
   pre(node) {
@@ -80,6 +102,7 @@ async function resolveImports(note: Note) {
 /** Compiles a note at build time (Shiki, KaTeX and heading ids run here, never in the browser). */
 export async function renderNote(note: Note) {
   const toc: TocItem[] = [];
+  const found = { mermaid: false };
   const isMdx = note.file.endsWith(".mdx");
   const { body, components } = isMdx ? await resolveImports(note) : { body: note.body, components: {} };
   const { default: Content } = await evaluate(body, {
@@ -89,6 +112,7 @@ export async function renderNote(note: Note) {
     remarkPlugins: [
       remarkGfm,
       remarkMath,
+      remarkMermaid(found),
       remarkObsidian({
         resolveLink: (target) => getContent().resolveLink(target, note.lang),
         noteDir: join(CONTENT_ROOT, dirname(note.file)),
@@ -125,5 +149,9 @@ export async function renderNote(note: Note) {
   );
   // These are available in every .mdx note without an import.
   const shared = { CodeTabs, CodeDiff, ComponentPreview: Preview };
-  return { content: <Content components={{ ...shared, ...components, pre: CodeBlock }} />, toc };
+  return {
+    content: <Content components={{ ...shared, ...components, pre: CodeBlock }} />,
+    toc,
+    hasMermaid: found.mermaid,
+  };
 }

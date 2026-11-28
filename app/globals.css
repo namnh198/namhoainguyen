@@ -231,3 +231,18 @@
   margin-left: -0.75rem;
   position: absolute;
 }
+
+/* Mermaid: the source shows as preformatted text until the diagram renders. */
+.mermaid-diagram {
+  margin-block: 1.5em;
+  white-space: pre;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.mermaid-diagram[data-rendered] {
+  white-space: normal;
+  display: flex;
+  justify-content: center;
+}

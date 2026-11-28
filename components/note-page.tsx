@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { SeriesLabel, SeriesPager, SeriesSidebar } from "@/components/series-nav";
 import { TagLinks } from "@/components/tag-links";
 import { TableOfContents } from "@/components/toc";
+import { MermaidDiagrams } from "@/components/mermaid-diagrams";
 import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
 import { getContent, type Lang, staticParams } from "@/lib/content";
 import { renderNote } from "@/lib/markdown";
@@ -42,7 +43,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   const page = findPage(lang, slug);
   if (!page) notFound();
   const others = page.alternates.filter((a) => a.lang !== page.lang);
-  const { content, toc } = await renderNote(page);
+  const { content, toc, hasMermaid } = await renderNote(page);
 
   const article = (
     <div className="min-w-0">
@@ -62,6 +63,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
         <TagLinks tags={page.tags} />
       </div>
       <article className="prose mt-8 max-w-none dark:prose-invert">{content}</article>
+      {hasMermaid && <MermaidDiagrams />}
       <SeriesPager page={page} />
     </div>
   );
