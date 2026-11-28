@@ -1,0 +1,158 @@
+---
+title: Hello world
+description: Every element a note can render, to check styling in one place.
+date: 2026-11-28
+updated: 2026-11-28
+tags: [demo]
+draft: true
+---
+
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+
+A sample note showing every element a note can render. It is not published, so it only shows in `next dev`.
+
+## Text
+
+A paragraph with **bold**, _italic_, ~~strikethrough~~, `inline code`, an [external link](https://nextjs.org),
+a keyboard shortcut <kbd>⌘</kbd> + <kbd>K</kbd>, H<sub>2</sub>O and x<sup>2</sup>.
+A footnote reference[^1] sits at the end of a sentence.
+
+### Wikilinks
+
+- To another note: [[docker]]
+- With an alias: [[git-command|Git commands]]
+- To a heading here: [[#Code blocks]]
+- Broken (red in dev, plain text in production): [[no-such-note]]
+
+### Lists
+
+- Unordered item
+  - Nested item
+    - Deeper item
+- Another item
+
+1. First step
+2. Second step
+   1. Sub-step
+
+- [x] Done task
+- [ ] Open task
+
+### Quote and rule
+
+> A plain blockquote. It can span
+> several lines.
+
+---
+
+## Callouts
+
+> [!note]
+> A note callout with the default title.
+
+> [!tip] Custom **title**
+> A tip with a formatted title.
+
+> [!warning]
+> A warning callout.
+
+> [!danger] Careful
+> A danger callout with a list:
+>
+> - one
+> - two
+
+## Table
+
+| Command        | Description        | Default |
+| :------------- | :----------------- | ------: |
+| `npm run dev`  | Start dev server   |    3000 |
+| `npm run build`| Static export      |       — |
+
+## Code blocks
+
+```ts title="lib/greet.ts"
+export function greet(name: string) {
+  return `Hello, ${name}!`;
+}
+```
+
+```bash
+npm install && npm run dev
+```
+
+```
+Plain block without a language.
+```
+
+### Tabs
+
+<CodeTabs>
+
+```bash title="npm"
+npm install shiki
+```
+
+```bash title="pnpm"
+pnpm add shiki
+```
+
+```bash title="bun"
+bun add shiki
+```
+
+</CodeTabs>
+
+### Diff
+
+<CodeDiff
+  lang="ts"
+  title="next.config.ts"
+  code={`
+ export const config = {
+-  output: "standalone",
++  output: "export",
+ };
+`}
+/>
+
+## Math
+
+Inline math $E = mc^2$ and a block:
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A[Write note] --> B{publish?}
+  B -- yes --> C[Production]
+  B -- no --> D[Dev only]
+```
+
+## Image
+
+![[sample.png|A gradient sample image]]
+
+![Standard Markdown image](./sample.png)
+
+## Details
+
+<details>
+<summary>Click to expand</summary>
+
+Hidden content with `code` inside.
+
+</details>
+
+## Components
+
+Imported from `@/components`: <Badge>Badge</Badge> <Button size="sm">Button</Button>
+
+<ComponentPreview src="../component-preview/counter.tsx" title="counter.tsx" />
+
+[^1]: The footnote text.
