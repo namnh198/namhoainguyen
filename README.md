@@ -57,3 +57,7 @@ The site is a static export served by Cloudflare Workers static assets (`wrangle
 4. Web Analytics: Cloudflare dashboard → Web Analytics → Add a site → copy the token, then add the build variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` (Worker → Settings → Build → Variables) and redeploy.
 
 The build needs network access (Google Fonts, bookmark favicons). Node version is pinned in `.node-version`.
+
+## Imports in .mdx notes
+
+`.mdx` notes may import at the top of the file: files next to the note (`import Demo from "./demo"`), app modules (`import { Button } from "@/components/ui/button"`) and installed packages (`import * as Icons from "lucide-react"`). `next.config.ts` collects these into `lib/mdx-modules.generated.ts` when `next dev` or `next build` starts, so restart `next dev` after adding a new import. Imported values work as JSX tags (`<Button>`, `<Icons.Star />`), not inside `{expressions}`.
