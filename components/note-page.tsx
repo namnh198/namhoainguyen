@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { NoteBody } from "@/components/note-body";
+import { TagLinks } from "@/components/tag-links";
 import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
 import { getContent, type Lang, staticParams } from "@/lib/content";
 
@@ -51,6 +52,9 @@ export function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
             Read in <span lang={a.lang}>{LANG_NAMES[a.lang]}</span>
           </Link>
         ))}
+      </div>
+      <div className="mt-3">
+        <TagLinks tags={page.tags} />
       </div>
       <article className="mt-8">
         <NoteBody note={page} />

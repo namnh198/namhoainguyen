@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
+import { TagLinks } from "@/components/tag-links";
 import { Badge } from "@/components/ui/badge";
 import type { Note } from "@/lib/content";
 
@@ -8,7 +9,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
   return (
     <ul className="space-y-3">
       {notes.map((note) => (
-        <li key={note.url} className="flex items-baseline gap-3">
+        <li key={note.url} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
             <NoteDate date={note.date} />
           </span>
@@ -26,6 +27,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
             <LangFlag lang={note.lang} />
           )}
           {note.draft && <DraftBadge />}
+          <TagLinks tags={note.tags} />
         </li>
       ))}
     </ul>

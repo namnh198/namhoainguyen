@@ -240,3 +240,17 @@ test("pairing ignores case and diacritics in file names", () => {
     ["/docker-co-ban", "/vi/docker-co-ban"],
   ]);
 });
+
+test("tag index lists visible notes per tag with the shared ordering; first spelling in list order wins", () => {
+  const root = fixture({
+    "notes/a.md": note("title: A\ndate: 2026-01-03\npublish: true\ntags: [Docker, CI/CD]"),
+    "notes/b.md": note("title: B\ndate: 2026-01-01\npublish: true\npinned: true\ntags: [docker]"),
+    "notes/hidden.md": note("title: H\ndate: 2026-01-05\ntags: [docker, secret]"),
+  });
+
+  const { tags } = loadContent({ root, mode: "production" });
+  expect(tags.map((t) => [t.slug, t.name, t.notes.map((n) => n.slug)])).toEqual([
+    ["ci-cd", "CI/CD", ["a"]],
+    ["docker", "docker", ["b", "a"]],
+  ]);
+});

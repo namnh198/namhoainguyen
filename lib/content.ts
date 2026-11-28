@@ -48,7 +48,11 @@ export type ContentIndex = {
   notes: Note[];
   /** Every visible language version, one per page. */
   pages: Note[];
+  /** Tags of visible list entries, sorted by slug; each tag's notes use the list order. */
+  tags: Tag[];
 };
+
+export type Tag = { slug: string; name: string; notes: Note[] };
 
 /** "Docker Basics" -> "docker-basics"; strips Vietnamese diacritics. */
 export function slugify(name: string) {
@@ -135,7 +139,22 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
     pages.push(...versions);
     notes.push(versions[0]);
   }
-  return { notes: notes.sort(byPinnedThenDate), pages: pages.sort(byPinnedThenDate) };
+  notes.sort(byPinnedThenDate);
+  return { notes, pages: pages.sort(byPinnedThenDate), tags: indexTags(notes) };
+}
+
+function indexTags(notes: Note[]): Tag[] {
+  const tags = new Map<string, Tag>();
+  for (const note of notes) {
+    for (const name of note.tags) {
+      const slug = slugify(name);
+      if (!slug) continue;
+      const tag = tags.get(slug) ?? { slug, name, notes: [] };
+      if (!tag.notes.includes(note)) tag.notes.push(note);
+      tags.set(slug, tag);
+    }
+  }
+  return [...tags.values()].sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
 /** The site's content index: reads `contents/`, hiding unpublished notes in production builds. */
