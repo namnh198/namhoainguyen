@@ -101,3 +101,41 @@ test("a file name that slugifies to nothing throws instead of shadowing the home
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow("notes/!!!.md: file name gives an empty slug");
 });
+
+test("visibility table: publish and draft combinations", () => {
+  const root = fixture({
+    "notes/none.md": note("title: A\ndate: 2026-01-04"),
+    "notes/published.md": note("title: B\ndate: 2026-01-03\npublish: true"),
+    "notes/published-draft.md": note("title: C\ndate: 2026-01-02\npublish: true\ndraft: true"),
+    "notes/draft-only.md": note("title: D\ndate: 2026-01-01\ndraft: true"),
+  });
+
+  const visible = (mode: "dev" | "production") =>
+    loadContent({ root, mode }).notes.map((n) => [n.slug, n.draft]);
+  expect(visible("production")).toEqual([
+    ["published", false],
+    ["published-draft", true],
+  ]);
+  expect(visible("dev")).toEqual([
+    ["none", false],
+    ["published", false],
+    ["published-draft", true],
+    ["draft-only", true],
+  ]);
+});
+
+test("pinned notes come first by date, then the rest by date", () => {
+  const root = fixture({
+    "notes/old-pinned.md": note("title: A\ndate: 2026-01-01\npinned: true"),
+    "notes/newest.md": note("title: B\ndate: 2026-03-01"),
+    "notes/new-pinned.md": note("title: C\ndate: 2026-02-01\npinned: true"),
+    "notes/older.md": note("title: D\ndate: 2026-01-15"),
+  });
+
+  expect(loadContent({ root, mode: "dev" }).notes.map((n) => n.slug)).toEqual([
+    "new-pinned",
+    "old-pinned",
+    "newest",
+    "older",
+  ]);
+});

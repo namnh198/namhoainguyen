@@ -1,0 +1,27 @@
+import Link from "next/link";
+
+import { DraftBadge, NoteDate } from "@/components/note-meta";
+import type { Note } from "@/lib/content";
+
+export function NoteList({ notes }: { notes: Note[] }) {
+  return (
+    <ul className="space-y-3">
+      {notes.map((note) => (
+        <li key={note.url} className="flex items-baseline gap-3">
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            <NoteDate date={note.date} />
+          </span>
+          <Link href={note.url} className="font-medium hover:underline">
+            {note.pinned && (
+              <span role="img" aria-label="Pinned" className="mr-1">
+                📌
+              </span>
+            )}
+            {note.title}
+          </Link>
+          {note.draft && <DraftBadge />}
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -68,6 +68,11 @@ function readNote(root: string, path: string): Note {
   return { ...parsed.data, slug, url: `/${slug}`, file, body: content };
 }
 
+/** Site-wide list order: pinned first, then newest first within each group. */
+function byPinnedThenDate(a: Note, b: Note) {
+  return Number(b.pinned) - Number(a.pinned) || b.date.getTime() - a.date.getTime();
+}
+
 // Checked across all notes, published or not, so dev and production agree.
 function checkSlugs(notes: Note[]) {
   const seen = new Map<string, string>();
@@ -85,7 +90,7 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
   checkSlugs(all);
   const notes = all
     .filter((n) => mode === "dev" || n.publish)
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
+    .sort(byPinnedThenDate);
   return { notes };
 }
 
