@@ -27,7 +27,7 @@ export function BookmarkList({ groups, tags }: { groups: BookmarkGroup[]; tags: 
       )}
       {visible.map((group) => (
         <section key={group.label} className="mt-10">
-          <h2 className="font-heading text-xl font-semibold tracking-tight">{group.label}</h2>
+          <h2 className="text-xl font-medium tracking-tight">{group.label}</h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {group.items.map((b) => (
               <li key={b.url} className="flex gap-3 rounded-lg border p-4">

@@ -61,7 +61,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   const article = (
     <div className="min-w-0">
       <SeriesLabel page={page} />
-      <h1 data-pagefind-meta="title" className="font-heading text-3xl font-semibold tracking-tight">
+      <h1 data-pagefind-meta="title" className="font-heading text-4xl font-medium tracking-tight">
         {page.title}
       </h1>
       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">

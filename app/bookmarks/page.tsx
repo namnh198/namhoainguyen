@@ -24,7 +24,7 @@ export default async function BookmarksPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12">
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">Bookmarks</h1>
+      <h1 className="font-heading text-4xl font-medium tracking-tight">Bookmarks</h1>
       <p className="mt-2 text-muted-foreground">Tools, books and browser extensions I use.</p>
       <BookmarkList groups={groups} tags={tags} />
     </main>

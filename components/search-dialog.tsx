@@ -114,7 +114,7 @@ export function SearchDialog() {
                 <span className="font-medium">{result.title}</span>
                 {/* Pagefind escapes page text; the excerpt only adds <mark> around matches. */}
                 <span
-                  className="line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-foreground"
+                  className="line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-medium [&_mark]:text-foreground"
                   dangerouslySetInnerHTML={{ __html: result.excerpt }}
                 />
               </CommandItem>
