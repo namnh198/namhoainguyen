@@ -48,7 +48,9 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   const article = (
     <div className="min-w-0">
       <SeriesLabel page={page} />
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">{page.title}</h1>
+      <h1 data-pagefind-meta="title" className="font-heading text-3xl font-semibold tracking-tight">
+        {page.title}
+      </h1>
       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <NoteDate date={page.date} />
         <LangFlag lang={page.lang} />
@@ -62,7 +64,10 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
       <div className="mt-3">
         <TagLinks tags={page.tags} />
       </div>
-      <article className="prose mt-8 max-w-none dark:prose-invert">{content}</article>
+      {/* Only the note body is indexed for search; the title comes from data-pagefind-meta. */}
+      <article data-pagefind-body className="prose mt-8 max-w-none dark:prose-invert">
+        {content}
+      </article>
       {hasMermaid && <MermaidDiagrams />}
       <SeriesPager page={page} />
     </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { SearchDialog } from "@/components/search-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
@@ -13,6 +14,7 @@ export function SiteHeader() {
           <Link href="/series" className="text-muted-foreground hover:text-foreground">
             Series
           </Link>
+          <SearchDialog />
           <ThemeToggle />
         </nav>
       </div>

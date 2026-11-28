@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Search
+
+Search uses [Pagefind](https://pagefind.app), which indexes the static export after `next build`. There is no index in `next dev`, so the search dialog says so. To try search locally:
+
+```bash
+npm run build     # next build, then pagefind indexes out/
+npm run preview   # serves out/ with the index at http://localhost:1414
+```
