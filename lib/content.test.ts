@@ -407,3 +407,46 @@ test("wikilinks may use a series step's real file name, prefix included", () => 
 
   expect(loadContent({ root, mode: "dev" }).resolveLink("01-install", "en")).toBe("/install");
 });
+
+test("bookmarks are read from bookmarks.yaml with defaults", () => {
+  const root = fixture({
+    "bookmarks.yaml": `
+- name: Raycast
+  url: https://raycast.com
+  type: tool
+  description: Launcher.
+  tags: [macos]
+- name: Refactoring
+  url: https://martinfowler.com/books/refactoring.html
+  type: book
+  author: Martin Fowler
+`,
+  });
+
+  expect(loadContent({ root, mode: "production" }).bookmarks).toEqual([
+    { name: "Raycast", url: "https://raycast.com", type: "tool", description: "Launcher.", tags: ["macos"] },
+    {
+      name: "Refactoring",
+      url: "https://martinfowler.com/books/refactoring.html",
+      type: "book",
+      author: "Martin Fowler",
+      tags: [],
+    },
+  ]);
+});
+
+test("no bookmarks file means no bookmarks", () => {
+  expect(loadContent({ root: fixture({}), mode: "dev" }).bookmarks).toEqual([]);
+});
+
+test("an invalid bookmark throws naming the entry", () => {
+  const root = fixture({ "bookmarks.yaml": "- name: Good\n  url: https://a.com\n  type: tool\n- name: Bad\n  url: not-a-url\n  type: podcast\n" });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(/bookmarks\.yaml: entry 2 \("Bad"\)/);
+});
+
+test("author is only allowed on books", () => {
+  const root = fixture({ "bookmarks.yaml": "- name: X\n  url: https://a.com\n  type: tool\n  author: Someone\n" });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(/entry 1 \("X"\)[\s\S]*author/);
+});

@@ -15,6 +15,9 @@ export function SiteHeader() {
           <Link href="/series" className="text-muted-foreground hover:text-foreground">
             Series
           </Link>
+          <Link href="/bookmarks" className="text-muted-foreground hover:text-foreground">
+            Bookmarks
+          </Link>
           <SearchDialog />
           <ThemeToggle />
         </nav>

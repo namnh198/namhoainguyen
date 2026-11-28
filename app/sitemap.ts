@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: url("/") },
     { url: url("/series") },
+    { url: url("/bookmarks") },
     ...series.map((s) => ({ url: url(s.url) })),
     ...tags.map((t) => ({ url: url(`/tags/${t.slug}`) })),
     ...pages.map((page) => ({

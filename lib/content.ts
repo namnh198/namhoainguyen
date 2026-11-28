@@ -3,6 +3,7 @@ import { basename, dirname, extname, join, relative } from "node:path";
 import { slug as headingSlug } from "github-slugger";
 import matter from "gray-matter";
 import { cache } from "react";
+import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
 export type Mode = "dev" | "production";
@@ -30,6 +31,20 @@ const frontmatterSchema = z.object({
 });
 
 const seriesSchema = z.object({ title: z.string(), description: z.string().optional() });
+
+const bookmarkSchema = z
+  .object({
+    name: z.string(),
+    url: z.url(),
+    type: z.enum(["tool", "book", "extension"]),
+    description: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    icon: z.url().optional(),
+    author: z.string().optional(),
+  })
+  .refine((b) => !b.author || b.type === "book", { message: "author is only allowed on books", path: ["author"] });
+
+export type Bookmark = z.infer<typeof bookmarkSchema>;
 
 export type Lang = "en" | "vi";
 
@@ -69,6 +84,8 @@ export type ContentIndex = {
    * slug or file name to a visible page URL, preferring `fromLang`. Undefined when nothing matches.
    */
   resolveLink: (target: string, fromLang: Lang) => string | undefined;
+  /** Entries of `bookmarks.yaml`, in file order. */
+  bookmarks: Bookmark[];
 };
 
 export type Tag = { slug: string; name: string; notes: Note[] };
@@ -268,7 +285,21 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
     tags: indexTags(notes),
     series: series.sort((a, b) => a.title.localeCompare(b.title)),
     resolveLink,
+    bookmarks: readBookmarks(root),
   };
+}
+
+function readBookmarks(root: string): Bookmark[] {
+  const path = join(root, "bookmarks.yaml");
+  if (!existsSync(path)) return [];
+  const entries: unknown = parseYaml(readFileSync(path, "utf8")) ?? [];
+  if (!Array.isArray(entries)) throw new Error("bookmarks.yaml: expected a list of bookmarks");
+  return entries.map((entry, i) => {
+    const parsed = bookmarkSchema.safeParse(entry);
+    if (parsed.success) return parsed.data;
+    const name = typeof entry?.name === "string" ? ` ("${entry.name}")` : "";
+    throw new Error(`bookmarks.yaml: entry ${i + 1}${name} is invalid\n${z.prettifyError(parsed.error)}`);
+  });
 }
 
 function indexTags(notes: Note[]): Tag[] {
