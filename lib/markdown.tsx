@@ -1,0 +1,98 @@
+import { evaluate } from "@mdx-js/mdx";
+import rehypeShiki from "@shikijs/rehype";
+import type { Element, ElementContent, Root } from "hast";
+import { posix } from "node:path";
+import type { ComponentType } from "react";
+import * as runtime from "react/jsx-runtime";
+import rehypeKatex from "rehype-katex";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import type { ShikiTransformer } from "shiki";
+
+import { CodeBlock } from "@/components/code-block";
+import type { Note } from "@/lib/content";
+import { splitLeadingImports } from "@/lib/mdx-imports";
+
+export type TocItem = { id: string; text: string; depth: 2 | 3 };
+
+function textOf(node: ElementContent): string {
+  if (node.type === "text") return node.value;
+  return "children" in node ? node.children.map(textOf).join("") : "";
+}
+
+/** Collects h2/h3 (already given ids by rehype-slug) into `toc`. */
+function rehypeCollectHeadings(toc: TocItem[]) {
+  return () => (tree: Root) => {
+    const walk = (nodes: Root["children"] | ElementContent[]) => {
+      for (const node of nodes) {
+        if (node.type !== "element") continue;
+        const el = node as Element;
+        if ((el.tagName === "h2" || el.tagName === "h3") && typeof el.properties.id === "string") {
+          toc.push({ id: el.properties.id, text: textOf(el), depth: el.tagName === "h2" ? 2 : 3 });
+        }
+        walk(el.children);
+      }
+    };
+    walk(tree.children);
+  };
+}
+
+/** Moves `title="…"` from the code fence meta onto `<pre data-title>` for `CodeBlock`. */
+const codeTitle: ShikiTransformer = {
+  pre(node) {
+    const title = this.options.meta?.title;
+    if (typeof title === "string") node.properties["data-title"] = title;
+  },
+};
+
+// Components that .mdx notes import from next to themselves. The glob lets the bundler see them,
+// since `evaluate` cannot resolve imports at render time.
+const colocated = import.meta.glob<{ default: ComponentType }>("/contents/**/*.tsx");
+
+/** Strips colocated imports from an .mdx body and loads them as MDX components. */
+async function resolveImports(note: Note) {
+  const { imports, body } = splitLeadingImports(note.body);
+  const components: Record<string, ComponentType> = {};
+  await Promise.all(
+    imports.map(async ({ name, specifier }) => {
+      const target = posix.join("/contents", posix.dirname(note.file), specifier);
+      // Accept the specifier with or without its .tsx extension.
+      const key = [target, `${target}.tsx`].find((k) => k in colocated);
+      if (!key) throw new Error(`${note.file}: cannot import "${specifier}"; only colocated .tsx files are supported`);
+      components[name] = (await colocated[key]()).default;
+    }),
+  );
+  return { body, components };
+}
+
+/** Compiles a note at build time (Shiki, KaTeX and heading ids run here, never in the browser). */
+export async function renderNote(note: Note) {
+  const toc: TocItem[] = [];
+  const isMdx = note.file.endsWith(".mdx");
+  const { body, components } = isMdx ? await resolveImports(note) : { body: note.body, components: {} };
+  const { default: Content } = await evaluate(body, {
+    ...runtime,
+    // Plain .md is parsed as Markdown, so stray `<` or `{` in prose never break the build.
+    format: isMdx ? "mdx" : "md",
+    remarkPlugins: [remarkGfm, remarkMath],
+    // Slugs and TOC read headings before KaTeX expands math into MathML + HTML; KaTeX runs
+    // before Shiki so math blocks are not highlighted as code.
+    rehypePlugins: [
+      rehypeSlug,
+      rehypeCollectHeadings(toc),
+      rehypeKatex,
+      [
+        rehypeShiki,
+        {
+          themes: { light: "github-light", dark: "github-dark" },
+          lazy: true,
+          fallbackLanguage: "text",
+          parseMetaString: (meta: string) => ({ title: meta.match(/title="([^"]+)"/)?.[1] }),
+          transformers: [codeTitle],
+        },
+      ],
+    ],
+  });
+  return { content: <Content components={{ ...components, pre: CodeBlock }} />, toc };
+}

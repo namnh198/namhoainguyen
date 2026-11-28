@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { NoteBody } from "@/components/note-body";
 import { SeriesLabel, SeriesPager, SeriesSidebar } from "@/components/series-nav";
 import { TagLinks } from "@/components/tag-links";
+import { TableOfContents } from "@/components/toc";
 import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
 import { getContent, type Lang, staticParams } from "@/lib/content";
+import { renderNote } from "@/lib/markdown";
+import "katex/dist/katex.min.css";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", vi: "Tiếng Việt" };
 
@@ -36,10 +38,11 @@ export function notePageMetadata(lang: Lang, slug: string): Metadata {
   };
 }
 
-export function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
+export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   const page = findPage(lang, slug);
   if (!page) notFound();
   const others = page.alternates.filter((a) => a.lang !== page.lang);
+  const { content, toc } = await renderNote(page);
 
   const article = (
     <div className="min-w-0">
@@ -58,26 +61,35 @@ export function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
       <div className="mt-3">
         <TagLinks tags={page.tags} />
       </div>
-      <article className="mt-8">
-        <NoteBody note={page} />
-      </article>
+      <article className="prose mt-8 max-w-none dark:prose-invert">{content}</article>
       <SeriesPager page={page} />
     </div>
   );
 
+  const tocColumn = (
+    <aside className="hidden lg:sticky lg:top-8 lg:block lg:self-start">
+      <TableOfContents items={toc} />
+    </aside>
+  );
+
   if (!page.series) {
     return (
-      <main lang={page.lang} className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
+      <main lang={page.lang} className="mx-auto grid w-full max-w-5xl flex-1 gap-10 px-4 py-12 lg:grid-cols-[1fr_13rem]">
         {article}
+        {tocColumn}
       </main>
     );
   }
   return (
-    <main lang={page.lang} className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-12 md:grid-cols-[14rem_1fr]">
+    <main
+      lang={page.lang}
+      className="mx-auto grid w-full max-w-7xl flex-1 gap-10 px-4 py-12 md:grid-cols-[13rem_1fr] lg:grid-cols-[13rem_1fr_13rem]"
+    >
       <aside className="md:sticky md:top-8 md:self-start">
         <SeriesSidebar page={page} />
       </aside>
       {article}
+      {tocColumn}
     </main>
   );
 }
