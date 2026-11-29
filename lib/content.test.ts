@@ -36,8 +36,8 @@ test("slug defaults to the file name and can be overridden in frontmatter", () =
 
   const notes = loadContent({ root, mode: "dev" }).notes;
   expect(notes.map((n) => [n.slug, n.url])).toEqual([
-    ["docker-co-ban", "/docker-co-ban"],
-    ["custom-slug", "/custom-slug"],
+    ["docker-co-ban", "/notes/docker-co-ban"],
+    ["custom-slug", "/notes/custom-slug"],
   ]);
 });
 
@@ -77,7 +77,7 @@ test("duplicate URLs throw, naming both files", () => {
   });
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(
-    /duplicate URL "\/setup".*notes\/devops\/setup\.md.*notes\/react\/other\.md/,
+    /duplicate URL "\/notes\/setup".*notes\/devops\/setup\.md.*notes\/react\/other\.md/,
   );
 });
 
@@ -87,13 +87,14 @@ test("duplicate URLs throw even when one note is unpublished", () => {
     "notes/b/setup.md": note("title: B\ndate: 2026-01-01"),
   });
 
-  expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate URL "\/setup"/);
+  expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate URL "\/notes\/setup"/);
 });
 
-test.each(["vi", "series", "tags", "notes", "about", "bookmarks", "search"])("reserved slug %s throws", (slug) => {
+// Notes live under /notes/ and /vi/notes/, so no top-level route can clash with a slug.
+test.each(["vi", "series", "tags", "notes", "about", "bookmarks", "search"])("slug %s is allowed", (slug) => {
   const root = fixture({ [`notes/${slug}.md`]: note("title: A\ndate: 2026-01-01") });
 
-  expect(() => loadContent({ root, mode: "dev" })).toThrow(`notes/${slug}.md: slug "${slug}" is reserved`);
+  expect(loadContent({ root, mode: "dev" }).pages.map((p) => p.url)).toEqual([`/notes/${slug}`]);
 });
 
 test("a file name that slugifies to nothing throws instead of shadowing the home page", () => {
@@ -151,9 +152,9 @@ test("language comes from the file suffix, then frontmatter lang, then English",
   });
 
   expect(urls(root)).toEqual([
-    ["/vi/suffix", "vi"],
-    ["/vi/field", "vi"],
-    ["/default", "en"],
+    ["/vi/notes/suffix", "vi"],
+    ["/vi/notes/field", "vi"],
+    ["/notes/default", "en"],
   ]);
 });
 
@@ -172,12 +173,12 @@ test("same base name in one folder pairs into one bilingual note", () => {
 
   const { notes, pages } = loadContent({ root, mode: "dev" });
   expect(notes.map((n) => [n.url, n.alternates.map((a) => a.lang)])).toEqual([
-    ["/docker", ["en", "vi"]],
-    ["/solo", ["en"]],
+    ["/notes/docker", ["en", "vi"]],
+    ["/notes/solo", ["en"]],
   ]);
-  expect(pages.find((p) => p.url === "/vi/docker")?.alternates).toEqual([
-    { lang: "en", url: "/docker" },
-    { lang: "vi", url: "/vi/docker" },
+  expect(pages.find((p) => p.url === "/vi/notes/docker")?.alternates).toEqual([
+    { lang: "en", url: "/notes/docker" },
+    { lang: "vi", url: "/vi/notes/docker" },
   ]);
 });
 
@@ -185,8 +186,8 @@ test("a Vietnamese-only note is listed and lives only under /vi/", () => {
   const root = fixture({ "notes/chi-tieng-viet.vi.md": note("title: A\ndate: 2026-01-01") });
 
   const { notes, pages } = loadContent({ root, mode: "dev" });
-  expect(notes.map((n) => n.url)).toEqual(["/vi/chi-tieng-viet"]);
-  expect(pages.map((p) => p.url)).toEqual(["/vi/chi-tieng-viet"]);
+  expect(notes.map((n) => n.url)).toEqual(["/vi/notes/chi-tieng-viet"]);
+  expect(pages.map((p) => p.url)).toEqual(["/vi/notes/chi-tieng-viet"]);
 });
 
 test("an unpublished translation is hidden from the switcher in production", () => {
@@ -196,7 +197,7 @@ test("an unpublished translation is hidden from the switcher in production", () 
   });
 
   const { pages } = loadContent({ root, mode: "production" });
-  expect(pages.map((p) => [p.url, p.alternates.length])).toEqual([["/x", 1]]);
+  expect(pages.map((p) => [p.url, p.alternates.length])).toEqual([["/notes/x", 1]]);
 });
 
 test("the two versions of a note must share a slug", () => {
@@ -215,8 +216,8 @@ test("English and Vietnamese notes may share a slug when their URLs differ", () 
   });
 
   expect(urls(root)).toEqual([
-    ["/x", "en"],
-    ["/vi/x", "vi"],
+    ["/notes/x", "en"],
+    ["/vi/notes/x", "vi"],
   ]);
 });
 
@@ -227,7 +228,7 @@ test("when only the Vietnamese version is published, it represents the note alon
   });
 
   const { notes } = loadContent({ root, mode: "production" });
-  expect(notes.map((n) => [n.url, n.alternates.length])).toEqual([["/vi/x", 1]]);
+  expect(notes.map((n) => [n.url, n.alternates.length])).toEqual([["/vi/notes/x", 1]]);
 });
 
 test("pairing ignores case and diacritics in file names", () => {
@@ -237,7 +238,7 @@ test("pairing ignores case and diacritics in file names", () => {
   });
 
   expect(loadContent({ root, mode: "dev" }).notes.map((n) => n.alternates.map((a) => a.url))).toEqual([
-    ["/docker-co-ban", "/vi/docker-co-ban"],
+    ["/notes/docker-co-ban", "/vi/notes/docker-co-ban"],
   ]);
 });
 
@@ -276,8 +277,8 @@ test("a folder with index.md is a series; steps order by numeric prefix, strippe
     url: "/series/docker-from-zero",
     step: 2,
     total: 3,
-    prev: { title: "Install", url: "/install" },
-    next: { title: "Compose", url: "/compose" },
+    prev: { title: "Install", url: "/notes/install" },
+    next: { title: "Compose", url: "/notes/compose" },
   });
 });
 
@@ -291,8 +292,8 @@ test("unpublished steps are hidden and the rest renumbered in production", () =>
 
   const { pages } = loadContent({ root, mode: "production" });
   expect(pages.map((p) => [p.slug, p.series?.step, p.series?.total, p.series?.prev?.url, p.series?.next?.url])).toEqual([
-    ["a", 1, 2, undefined, "/c"],
-    ["c", 2, 2, "/a", undefined],
+    ["a", 1, 2, undefined, "/notes/c"],
+    ["c", 2, 2, "/notes/a", undefined],
   ]);
 });
 
@@ -336,10 +337,10 @@ test("bilingual steps link prev/next in the same language when available", () =>
     "series/s/03-c.md": note("title: C\ndate: 2026-01-01"),
   });
 
-  const vi = loadContent({ root, mode: "dev" }).pages.find((p) => p.url === "/vi/b");
+  const vi = loadContent({ root, mode: "dev" }).pages.find((p) => p.url === "/vi/notes/b");
   expect([vi?.series?.prev, vi?.series?.next]).toEqual([
-    { title: "A vi", url: "/vi/a" },
-    { title: "C", url: "/c" },
+    { title: "A vi", url: "/vi/notes/a" },
+    { title: "C", url: "/notes/c" },
   ]);
 });
 
@@ -383,13 +384,13 @@ test("wikilinks resolve by slug or file name, preferring the reader's language",
   });
 
   const { resolveLink } = loadContent({ root, mode: "dev" });
-  expect(resolveLink("docker", "en")).toBe("/docker");
-  expect(resolveLink("Docker Basics", "vi")).toBe("/vi/docker");
-  expect(resolveLink("docker.vi", "en")).toBe("/vi/docker");
-  expect(resolveLink("folder/Docker Basics.md", "en")).toBe("/docker");
-  expect(resolveLink("only-en", "vi")).toBe("/only-en");
-  expect(resolveLink("install", "en")).toBe("/install");
-  expect(resolveLink("docker#Cài đặt nhanh", "en")).toBe("/docker#cài-đặt-nhanh");
+  expect(resolveLink("docker", "en")).toBe("/notes/docker");
+  expect(resolveLink("Docker Basics", "vi")).toBe("/vi/notes/docker");
+  expect(resolveLink("docker.vi", "en")).toBe("/vi/notes/docker");
+  expect(resolveLink("folder/Docker Basics.md", "en")).toBe("/notes/docker");
+  expect(resolveLink("only-en", "vi")).toBe("/notes/only-en");
+  expect(resolveLink("install", "en")).toBe("/notes/install");
+  expect(resolveLink("docker#Cài đặt nhanh", "en")).toBe("/notes/docker#cài-đặt-nhanh");
 });
 
 test("wikilinks to missing or unpublished notes are unresolved", () => {
@@ -405,7 +406,7 @@ test("wikilinks may use a series step's real file name, prefix included", () => 
     "series/s/01-install.md": note("title: D\ndate: 2026-01-01"),
   });
 
-  expect(loadContent({ root, mode: "dev" }).resolveLink("01-install", "en")).toBe("/install");
+  expect(loadContent({ root, mode: "dev" }).resolveLink("01-install", "en")).toBe("/notes/install");
 });
 
 test("bookmarks are read from bookmarks.yaml with defaults", () => {

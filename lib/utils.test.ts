@@ -20,7 +20,7 @@ test.each([
   ["/tags/docker", "notes"],
   ["/series/git", "series"],
   ["/about", "about"],
-  ["/docker", "docker"],
+  ["/notes/docker", "notes"],
   // Static hosts may serve the exported file name; the build rendered the clean path.
   ["/series.html", "series"],
   ["/tags/git.html", "notes"],

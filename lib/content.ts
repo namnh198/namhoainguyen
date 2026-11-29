@@ -10,12 +10,6 @@ import { slugify } from "./utils";
 
 export type Mode = "dev" | "production";
 
-/**
- * Top-level routes a note slug must not shadow. Add new top-level routes here.
- * The `.xml` entries cannot be produced by the slug rules today; kept so the list mirrors the routes.
- */
-const RESERVED_SLUGS = new Set(["vi", "series", "tags", "notes", "about", "bookmarks", "search", "rss.xml", "sitemap.xml"]);
-
 const frontmatterSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
@@ -142,7 +136,7 @@ function readNote(root: string, path: string, inSeries = false): Entry {
   }
   const lang = suffix ?? parsed.data.lang ?? "en";
   const slug = parsed.data.slug ?? slugify(base);
-  const url = lang === "en" ? `/${slug}` : `/vi/${slug}`;
+  const url = lang === "en" ? `/notes/${slug}` : `/vi/notes/${slug}`;
   return {
     // Language versions pair by (slugified) base name within one folder.
     group: join(dirname(file), slugify(base)),
@@ -219,7 +213,6 @@ function checkVersions(entries: Entry[]) {
   const groupSlugs = new Map<string, Version>();
   for (const { group, version: v } of entries) {
     if (!v.slug) throw new Error(`${v.file}: file name gives an empty slug; set \`slug\` in frontmatter`);
-    if (RESERVED_SLUGS.has(v.slug)) throw new Error(`${v.file}: slug "${v.slug}" is reserved`);
     const other = urls.get(v.url);
     if (other) throw new Error(`duplicate URL "${v.url}": ${other} and ${v.file}`);
     urls.set(v.url, v.file);
