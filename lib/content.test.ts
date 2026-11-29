@@ -462,7 +462,8 @@ projects:
   - name: lodev
     description: Local PHP environments.
     stack: [Go]
-    href: https://github.com/namnh198/lodev
+    url: https://lodev.dev
+    github_url: https://github.com/namnh198/lodev
   - name: Site
     description: This site.
 `,
@@ -471,7 +472,13 @@ projects:
   expect(loadContent({ root, mode: "production" }).about).toEqual({
     stack: [{ group: "Frontend", items: ["React", "Next.js"] }],
     projects: [
-      { name: "lodev", description: "Local PHP environments.", stack: ["Go"], href: "https://github.com/namnh198/lodev" },
+      {
+        name: "lodev",
+        description: "Local PHP environments.",
+        stack: ["Go"],
+        url: "https://lodev.dev",
+        github_url: "https://github.com/namnh198/lodev",
+      },
       { name: "Site", description: "This site.", stack: [] },
     ],
   });
@@ -481,10 +488,10 @@ test("no about file means no stack and no projects", () => {
   expect(loadContent({ root: fixture({}), mode: "dev" }).about).toEqual({ stack: [], projects: [] });
 });
 
-test("an invalid about.yaml throws naming the field", () => {
-  const root = fixture({ "about.yaml": "projects:\n  - name: Bad\n    description: X\n    href: not-a-url\n" });
+test.each(["url", "github_url"])("an invalid about.yaml %s throws naming the field", (key) => {
+  const root = fixture({ "about.yaml": `projects:\n  - name: Bad\n    description: X\n    ${key}: not-a-url\n` });
 
-  expect(() => loadContent({ root, mode: "dev" })).toThrow(/about\.yaml is invalid[\s\S]*projects/);
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(new RegExp(`about\\.yaml is invalid[\\s\\S]*projects[\\s\\S]*${key}`));
 });
 
 test("bodyLineOffset counts the frontmatter lines before the body", () => {

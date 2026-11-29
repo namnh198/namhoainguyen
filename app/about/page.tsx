@@ -1,8 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/arc/badge/badge";
 import { getContent } from "@/lib/content";
+import { fetchRepoStats } from "@/lib/github";
 import { AUTHOR_INTRO, AUTHOR_SUMMARY, GITHUB_URL } from "@/lib/site";
 
 const LINKS = [
@@ -21,8 +22,25 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function AboutPage() {
-  const { stack, projects } = getContent().about;
+function RepoStat({ icon: Icon, count, label }: { icon: typeof Star; count: number; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 tabular-nums" aria-label={`${count} ${label}`}>
+      <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
+      {count}
+    </span>
+  );
+}
+
+export default async function AboutPage() {
+  const { stack, projects: listed } = getContent().about;
+  // Counts are read once at build time; a project without them still shows its GitHub link.
+  const projects = await Promise.all(
+    listed.map(async (project) => ({
+      ...project,
+      href: project.url ?? project.github_url,
+      stats: project.github_url ? await fetchRepoStats(project.github_url) : null,
+    })),
+  );
 
   return (
     <main className="page-container flex-1 pb-12">
@@ -94,6 +112,23 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ul>
+                {project.github_url && (
+                  <div className="flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground">
+                    <a
+                      href={project.github_url}
+                      className="inline-flex min-h-11 items-center gap-1 font-medium text-foreground hover:underline underline-offset-4"
+                    >
+                      GitHub
+                      <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" className="text-(--text-muted)" />
+                    </a>
+                    {project.stats && (
+                      <>
+                        <RepoStat icon={Star} count={project.stats.stars} label="stars" />
+                        <RepoStat icon={GitFork} count={project.stats.forks} label="forks" />
+                      </>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -45,7 +45,15 @@ export type Bookmark = z.infer<typeof bookmarkSchema>;
 const aboutSchema = z.object({
   stack: z.array(z.object({ group: z.string(), items: z.array(z.string()) })).default([]),
   projects: z
-    .array(z.object({ name: z.string(), description: z.string(), stack: z.array(z.string()).default([]), href: z.url().optional() }))
+    .array(
+      z.object({
+        name: z.string(),
+        description: z.string(),
+        stack: z.array(z.string()).default([]),
+        url: z.url().optional(),
+        github_url: z.url().optional(),
+      }),
+    )
     .default([]),
 });
 
