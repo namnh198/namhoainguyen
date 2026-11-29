@@ -49,30 +49,39 @@ export default function Home() {
 
   return (
     <main className="page-container flex-1">
-      <section className="max-w-3xl pt-16 pb-20 sm:pt-24 sm:pb-28">
-        <HomeHero
-          lines={[
-            <h1
-              key="title"
-              className="font-heading text-4xl font-medium leading-(--leading-display) tracking-(--tracking-display) text-balance sm:text-5xl"
-            >
-              Hi, I&apos;m Nam.
-            </h1>,
-            <p
-              key="lead"
-              className="mt-5 max-w-2xl text-lg text-muted-foreground text-pretty"
-            >
-              I&apos;m a senior full-stack engineer based in Ho Chi Minh City,
-              Vietnam, focused on web design and cloud services. This site holds
-              the notes I write whenever I figure something out.
-            </p>,
-            <div key="actions" className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/notes">Read the notes</ButtonLink>
-              <ButtonLink href="/about" variant="secondary">
-                About me
-              </ButtonLink>
-            </div>,
-          ]}
+      <section className="grid items-center gap-x-12 pt-16 pb-20 sm:pt-24 sm:pb-28 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+        <div className="max-w-3xl">
+          <HomeHero
+            lines={[
+              <h1
+                key="title"
+                className="font-heading text-4xl font-medium leading-(--leading-display) tracking-(--tracking-display) text-balance sm:text-5xl"
+              >
+                Hi, I&apos;m Nam.
+              </h1>,
+              <p
+                key="lead"
+                className="mt-5 max-w-2xl text-lg text-muted-foreground text-pretty"
+              >
+                I&apos;m a senior full-stack engineer based in Ho Chi Minh City,
+                Vietnam, focused on web design and cloud services. This site holds
+                the notes I write whenever I figure something out.
+              </p>,
+              <div key="actions" className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href="/notes">Read the notes</ButtonLink>
+                <ButtonLink href="/about" variant="secondary">
+                  About me
+                </ButtonLink>
+              </div>,
+            ]}
+          />
+        </div>
+        {/* Tablet and up only. A CSS background on a display:none box is never fetched, so phones skip the 191KB file
+            (a hidden <img> is still downloaded, even with loading="lazy"). */}
+        <div
+          role="img"
+          aria-label="Illustration of a developer at a desk with a laptop, surrounded by React, TypeScript, Docker, Magento and Cloudflare icons"
+          className="hidden aspect-[960/1066] w-full bg-[url(/hero.webp)] bg-contain bg-center bg-no-repeat md:block"
         />
       </section>
 
