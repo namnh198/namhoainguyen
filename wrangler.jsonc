@@ -1,6 +1,10 @@
 {
   "name": "namhoainguyen",
   "compatibility_date": "2026-11-28",
+  // Production is served from the custom domain only, so there is no second copy at <name>.<subdomain>.workers.dev.
+  // Preview URLs (<version>-<name>.<subdomain>.workers.dev) stay on for checking a version before it goes live.
+  "workers_dev": false,
+  "preview_urls": true,
   // Static assets only: `npm run build` writes the site and its Pagefind index to out/.
   "assets": {
     "directory": "./out",
