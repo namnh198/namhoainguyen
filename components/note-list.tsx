@@ -40,7 +40,7 @@ export function NoteList({ notes }: { notes: NoteSummary[] }) {
             {note.description && <p className="line-clamp-2 text-sm text-muted-foreground">{note.description}</p>}
             <TagLinks tags={note.tags} />
           </div>
-          <span className="flex flex-wrap gap-x-3 text-sm text-(--text-muted) tabular-nums sm:flex-col sm:items-end sm:gap-y-1 sm:pt-0.5">
+          <span className="flex flex-wrap gap-x-3 text-sm text-(--text-secondary) tabular-nums sm:flex-col sm:items-end sm:gap-y-1 sm:pt-0.5">
             <NoteDate date={note.date} />
             <ReadingTime minutes={note.readingMinutes} />
           </span>

@@ -24,24 +24,13 @@ const PAGEFIND_URL = "/pagefind/pagefind.js";
 /** Pagefind URLs end in `.html` (file names in the export); site URLs don't. */
 const pageUrl = (url: string) => url.replace(/\.html$/, "");
 
-/** Controlled so the header's Search action can open it; ⌘K / Ctrl+K toggles it from anywhere. */
+/** Controlled by the header, which also owns the ⌘K / Ctrl+K shortcut so this file loads only when search is first opened. */
 export function SearchDialog({ open, onOpenChange: setOpen }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [error, setError] = useState<"no-index" | "failed" | null>(null);
   const pagefind = useRef<Promise<Pagefind> | null>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        setOpen(!open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
 
   useEffect(() => {
     if (!open || !query.trim()) return;

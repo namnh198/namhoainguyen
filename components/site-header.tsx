@@ -1,16 +1,20 @@
 "use client";
 
 import { Search } from "lucide-react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SiteHeader as ArcSiteHeader, type SiteHeaderItem } from "@/components/arc/blocks/site-header/site-header";
 import { Button } from "@/components/arc/button/button";
 import { ClientLinks } from "@/components/client-links";
-import { SearchDialog } from "@/components/search-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SITE_NAME } from "@/lib/site";
-import { navSection } from "@/lib/utils";
+import { isSearchShortcut, navSection } from "@/lib/utils";
+
+// cmdk and the dialog are about a third of the page's JavaScript, so they load when search is first opened (or about to be).
+const loadSearch = () => import("@/components/search-dialog").then((m) => m.SearchDialog);
+const SearchDialog = dynamic(loadSearch, { ssr: false });
 
 const ITEMS: SiteHeaderItem[] = [
   { value: "notes", label: "Notes", href: "/notes" },
@@ -22,6 +26,21 @@ const ITEMS: SiteHeaderItem[] = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+  const setSearch = (open: boolean) => {
+    setSearchOpen(open);
+    if (open) setSearchMounted(true);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!isSearchShortcut(event)) return;
+      event.preventDefault();
+      setSearch(!searchOpen);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
 
   return (
     // Arc's header has no slot for extra controls, so this wrapper sticks instead and lays search and theme over its bar.
@@ -47,7 +66,9 @@ export function SiteHeader() {
               aria-label="Search"
               aria-keyshortcuts="Meta+K Control+K"
               title="Search (⌘K / Ctrl+K)"
-              onClick={() => setSearchOpen(true)}
+              onPointerEnter={loadSearch}
+              onFocus={loadSearch}
+              onClick={() => setSearch(true)}
             >
               <Search size={16} strokeWidth={1.75} aria-hidden="true" />
               <span className="max-sm:hidden">Search</span>
@@ -56,7 +77,7 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      {searchMounted && <SearchDialog open={searchOpen} onOpenChange={setSearch} />}
     </div>
   );
 }

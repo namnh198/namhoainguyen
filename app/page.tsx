@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import { ButtonLink } from "@/components/button-link";
@@ -45,6 +46,8 @@ function SectionHeading({
 }
 
 export default function Home() {
+  // The hero is a CSS background, which the browser finds only after the stylesheet; the media query keeps phones from fetching it.
+  preload("/hero.webp", { as: "image", media: "(min-width: 768px)", fetchPriority: "high" });
   const { notes, tags } = getContent();
   const topics = tags
     .map((tag) => ({ slug: tag.slug, name: tag.name, count: tag.notes.length }))

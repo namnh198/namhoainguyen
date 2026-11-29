@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { cn, formatDate, navSection, plural, slugify } from "@/lib/utils";
+import { cn, formatDate, isSearchShortcut, navSection, plural, slugify } from "@/lib/utils";
 
 test("cn merges conflicting Tailwind classes", () => {
   expect(cn("px-2", "px-4")).toBe("px-4");
@@ -47,4 +47,13 @@ test.each([
   ["2026-11-26T23:30:00Z", "Nov 26, 2026"],
 ])("formatDate(%j) is %j", (iso, text) => {
   expect(formatDate(new Date(iso))).toBe(text);
+});
+
+test.each([
+  [{ key: "k", metaKey: true, ctrlKey: false }, true],
+  [{ key: "K", metaKey: false, ctrlKey: true }, true],
+  [{ key: "k", metaKey: false, ctrlKey: false }, false],
+  [{ key: "j", metaKey: true, ctrlKey: false }, false],
+])("isSearchShortcut(%j) is %j", (event, expected) => {
+  expect(isSearchShortcut(event)).toBe(expected);
 });

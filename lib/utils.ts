@@ -25,3 +25,7 @@ const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "
 
 /** "Nov 26, 2026". Note dates are bare UTC days, so the UTC day is the authored day. */
 export const formatDate = (date: Date) => DATE.format(date);
+
+/** ⌘K on macOS, Ctrl+K elsewhere. */
+export const isSearchShortcut = (event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey">) =>
+  event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey);
