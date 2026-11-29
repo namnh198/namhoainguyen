@@ -1,5 +1,6 @@
 ---
 title: "REST API with cURL"
+description: "cURL cheat sheet for testing REST APIs: the flags that matter, GET and POST examples, and sending requests from PHP."
 date: 2026-08-22
 slug: curl-api
 tags: ["Backend", "Web Dev"]

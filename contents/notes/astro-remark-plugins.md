@@ -1,5 +1,6 @@
 ---
 title: "Astro Remark Plugins"
+description: "Astro setup notes: Sass and Tailwind styling, content collections, framework components, and Remark and Rehype plugins."
 date: 2026-08-22
 slug: astro-remark-plugins
 tags: ["Backend", "Web Dev"]

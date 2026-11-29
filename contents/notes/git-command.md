@@ -1,5 +1,6 @@
 ---
 title: "Git Command"
+description: "The Git commands I reach for most: clone, branches, staging, merge, reset, revert and cherry-pick, with examples."
 date: 2026-08-24
 slug: git-command
 tags: ["Git", "Skills", "Tools"]

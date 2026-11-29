@@ -1,5 +1,6 @@
 ---
 title: "Git"
+description: "Git quick reference: setup, branches, merge and conflicts, squash, tags, undoing changes, submodules and troubleshooting."
 date: 2026-08-21
 slug: git
 tags: ["Git", "Skills", "Tools"]

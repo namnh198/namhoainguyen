@@ -1,5 +1,6 @@
 ---
 title: "VSCode"
+description: "VS Code settings I use: excluded files, font ligatures, search shortcuts, extensions and Laragon autocomplete paths."
 date: 2026-08-22
 slug: vscode
 tags: ["Linux", "MacOS", "Skills", "Tools"]

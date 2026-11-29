@@ -1,5 +1,6 @@
 ---
 title: "Tailwind & Related Things"
+description: "Tailwind CSS notes: best practices, v4 changes like @theme, @source and @plugin, and group-hover with a prefix."
 date: 2026-08-22
 slug: tailwind-related
 tags: ["Web Dev"]

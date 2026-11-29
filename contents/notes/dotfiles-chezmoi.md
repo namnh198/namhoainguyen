@@ -1,6 +1,6 @@
 ---
 title: "Syncing dotfile Across Machines with Chezmoi"
-description: "Stop reconfiguring your machine from scratch on every new machine."
+description: "Sync dotfiles across macOS and Linux machines with chezmoi: per-OS templates, age-encrypted secrets and a one-line setup."
 date: 2026-11-26
 slug: dotfiles-chezmoi
 tags: ["Linux", "MacOS", "Productivity"]

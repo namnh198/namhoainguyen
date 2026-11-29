@@ -1,5 +1,6 @@
 ---
 title: "PHPStorm"
+description: "PHPStorm setup notes: Xdebug debugging, keyboard shortcuts, live templates, plugins and indexing options."
 date: 2026-08-22
 slug: phpstorm
 tags: ["Linux", "MacOS", "Skills", "Tools"]

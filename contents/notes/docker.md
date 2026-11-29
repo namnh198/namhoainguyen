@@ -1,5 +1,6 @@
 ---
 title: "Docker"
+description: "Docker cheat sheet: what it is, how to install it, and the image and container commands I use most."
 date: 2026-11-26
 slug: docker
 tags: ["Linux", "MacOS", "Skills", "Tools"]

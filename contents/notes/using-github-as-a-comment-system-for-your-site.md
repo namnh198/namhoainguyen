@@ -1,5 +1,6 @@
 ---
 title: "Using Github as a Comment system for your site"
+description: "Add comments to a static site with GitHub: why giscus beats utterances, how to set it up, and how to migrate."
 date: 2026-08-22
 slug: using-github-as-a-comment-system-for-your-site
 tags: ["Git", "Tools", "Web Dev"]

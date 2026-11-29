@@ -1,6 +1,6 @@
 ---
 title: "AI Agents Book"
-description: "This notebook revolves around \"AI-Agents-in-Depth\" by Bojie Li, a technical guide detailing how to build production-grade autonomous systems."
+description: "Chapter notes on the book AI Agents in Depth by Bojie Li: context engineering, memory, tool design, evaluation and multi-agent systems."
 date: 2026-08-24
 slug: ai-agents-book
 tags: ["AI", "Learning"]

@@ -1,5 +1,6 @@
 ---
 title: "Fresh Install MacOS"
+description: "Checklist for a fresh macOS install: a bootable USB installer, keyboard and trackpad settings, Homebrew and CLI tools."
 date: 2026-08-23
 slug: fresh-install-macos
 tags: ["MacOS", "Productivity"]
