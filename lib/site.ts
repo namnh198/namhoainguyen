@@ -9,6 +9,5 @@ export const AUTHOR_SUMMARY =
 
 /** The "What I do" paragraphs on /about. */
 export const AUTHOR_INTRO = [
-  "Most of my day is PHP and TypeScript: Magento 2 modules and storefronts, and the React apps that sit next to them. Most of my evenings go to the tools underneath, from Docker and Git to my editor and dotfiles.",
-  "This site is where that ends up. A note starts as something I had to look up twice, and grows as I come back to it. Notes are written in English, sometimes in Vietnamese, and some have both.",
+  "By day I write PHP and TypeScript: Magento 2 modules and the React apps beside them. By night I tinker with the tools underneath, from Docker and Git to my editor and dotfiles. Notes here are in English, sometimes in Vietnamese.",
 ];
