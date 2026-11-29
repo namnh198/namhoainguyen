@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import { SeriesList } from "@/components/series-list";
 import { getContent } from "@/lib/content";
+import { pageAlternates } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Series" };
+export const metadata: Metadata = { title: "Series", alternates: pageAlternates("/series") };
 
 export default function SeriesIndexPage() {
   return (

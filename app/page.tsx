@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
@@ -6,7 +7,9 @@ import { HomeHero } from "@/components/home-hero";
 import { NoteList, toSummary } from "@/components/note-list";
 import { TopicIndex } from "@/components/topic-index";
 import { getContent } from "@/lib/content";
-import { AUTHOR_SUMMARY, SITE_NAME } from "@/lib/site";
+import { AUTHOR_SUMMARY, pageAlternates, SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: pageAlternates("/") };
 
 const LATEST = 6;
 

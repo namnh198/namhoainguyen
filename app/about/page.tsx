@@ -4,14 +4,14 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/arc/badge/badge";
 import { getContent } from "@/lib/content";
 import { fetchRepoStats } from "@/lib/github";
-import { AUTHOR_INTRO, AUTHOR_SUMMARY, GITHUB_URL } from "@/lib/site";
+import { AUTHOR_INTRO, AUTHOR_SUMMARY, GITHUB_URL, pageAlternates } from "@/lib/site";
 
 const LINKS = [
   { label: "GitHub", href: GITHUB_URL },
   { label: "RSS feed", href: "/rss.xml" },
 ];
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About", alternates: pageAlternates("/about") };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

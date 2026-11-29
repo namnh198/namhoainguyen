@@ -5,8 +5,9 @@ import { toSummary } from "@/components/note-list";
 import { NotesByTopic } from "@/components/notes-by-topic";
 import { getContent } from "@/lib/content";
 import { plural } from "@/lib/utils";
+import { pageAlternates } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Notes" };
+export const metadata: Metadata = { title: "Notes", alternates: pageAlternates("/notes") };
 
 export default function NotesPage() {
   const { notes, tags } = getContent();

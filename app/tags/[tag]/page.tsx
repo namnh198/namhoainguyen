@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { NoteList } from "@/components/note-list";
 import { getContent, staticParams } from "@/lib/content";
+import { pageAlternates } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -18,7 +19,7 @@ function findTag(slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/tags/[tag]">) {
   const tag = findTag((await params).tag);
-  return { title: tag && `#${tag.name}` };
+  return { title: tag && `#${tag.name}`, alternates: tag && pageAlternates(`/tags/${tag.slug}`) };
 }
 
 export default async function TagPage({ params }: PageProps<"/tags/[tag]">) {

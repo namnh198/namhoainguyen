@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import { BookmarkList, type BookmarkGroup } from "@/components/bookmark-list";
 import { type Bookmark, getContent } from "@/lib/content";
 import { bookmarkIcon } from "@/lib/favicons";
+import { pageAlternates } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Bookmarks", description: "Tools, books and browser extensions I use." };
+export const metadata: Metadata = {
+  title: "Bookmarks",
+  description: "Tools, books and browser extensions I use.",
+  alternates: pageAlternates("/bookmarks"),
+};
 
 const GROUPS: [Bookmark["type"], string][] = [
   ["tool", "Tools"],

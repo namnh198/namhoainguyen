@@ -11,3 +11,6 @@ export const AUTHOR_SUMMARY =
 export const AUTHOR_INTRO = [
   "By day I write PHP and TypeScript: Magento 2 modules and the React apps beside them. By night I tinker with the tools underneath, from Docker and Git to my editor and dotfiles. Notes here are in English, sometimes in Vietnamese.",
 ];
+
+/** A page's `alternates` metadata: its canonical path and the RSS link. A page's alternates replace the layout's, so the feed link is repeated. */
+export const pageAlternates = (path: string) => ({ canonical: path, types: { "application/rss+xml": "/rss.xml" } });

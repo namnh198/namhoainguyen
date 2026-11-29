@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { DraftBadge, LangLabel } from "@/components/note-meta";
 import { getContent, staticParams } from "@/lib/content";
+import { pageAlternates } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -19,7 +20,7 @@ function findSeries(slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/series/[series]">) {
   const series = findSeries((await params).series);
-  return { title: series?.title, description: series?.description };
+  return { title: series?.title, description: series?.description, alternates: series && pageAlternates(series.url) };
 }
 
 export default async function SeriesPage({ params }: PageProps<"/series/[series]">) {
