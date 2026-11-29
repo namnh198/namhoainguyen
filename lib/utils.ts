@@ -20,3 +20,8 @@ export function slugify(name: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+/** "Nov 26, 2026". Note dates are bare UTC days, so the UTC day is the authored day. */
+export const formatDate = (date: Date) => DATE.format(date);

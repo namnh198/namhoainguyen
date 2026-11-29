@@ -1,4 +1,4 @@
-import { getContent } from "@/lib/content";
+import { getContent, modifiedAt } from "@/lib/content";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -9,7 +9,7 @@ const escape = (text: string) =>
 /** One feed for both languages: every visible language version is an item. */
 export function GET() {
   const items = getContent()
-    .pages.toSorted((a, b) => b.date.getTime() - a.date.getTime())
+    .pages.toSorted((a, b) => modifiedAt(b) - modifiedAt(a))
     .map((page) => {
       const link = `${SITE_URL}${page.url}`;
       return `    <item>

@@ -1,19 +1,20 @@
 import { Pin } from "lucide-react";
 import Link from "next/link";
 
-import { DraftBadge, LangLabel, NoteDate } from "@/components/note-meta";
+import { DraftBadge, LangLabel, NoteDate, ReadingTime } from "@/components/note-meta";
 import { TagLinks } from "@/components/tag-links";
 import type { Note } from "@/lib/content";
 
 /** The fields a list row shows. Lists never need the note body, so client lists stay small. */
-export type NoteSummary = Pick<Note, "url" | "lang" | "title" | "description" | "date" | "tags" | "pinned" | "draft" | "alternates">;
+export type NoteSummary = Pick<Note, "url" | "lang" | "title" | "description" | "date" | "readingMinutes" | "tags" | "pinned" | "draft" | "alternates">;
 
-export const toSummary = ({ url, lang, title, description, date, tags, pinned, draft, alternates }: Note): NoteSummary => ({
+export const toSummary = ({ url, lang, title, description, date, readingMinutes, tags, pinned, draft, alternates }: Note): NoteSummary => ({
   url,
   lang,
   title,
   description,
   date,
+  readingMinutes,
   tags,
   pinned,
   draft,
@@ -39,8 +40,9 @@ export function NoteList({ notes }: { notes: NoteSummary[] }) {
             {note.description && <p className="line-clamp-2 text-sm text-muted-foreground">{note.description}</p>}
             <TagLinks tags={note.tags} />
           </div>
-          <span className="text-sm text-(--text-muted) tabular-nums sm:pt-0.5">
+          <span className="flex flex-wrap gap-x-3 text-sm text-(--text-muted) tabular-nums sm:flex-col sm:items-end sm:gap-y-1 sm:pt-0.5">
             <NoteDate date={note.date} />
+            <ReadingTime minutes={note.readingMinutes} />
           </span>
         </li>
       ))}

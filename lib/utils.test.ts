@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { cn, navSection, plural, slugify } from "@/lib/utils";
+import { cn, formatDate, navSection, plural, slugify } from "@/lib/utils";
 
 test("cn merges conflicting Tailwind classes", () => {
   expect(cn("px-2", "px-4")).toBe("px-4");
@@ -38,4 +38,13 @@ test.each([
   ["AI", "ai"],
 ])("slugify(%j) is %j", (name, slug) => {
   expect(slugify(name)).toBe(slug);
+});
+
+test.each([
+  ["2026-11-26", "Nov 26, 2026"],
+  ["2026-01-05", "Jan 5, 2026"],
+  // Dates are authored as bare UTC days; a late UTC time must not roll over in a local time zone.
+  ["2026-11-26T23:30:00Z", "Nov 26, 2026"],
+])("formatDate(%j) is %j", (iso, text) => {
+  expect(formatDate(new Date(iso))).toBe(text);
 });

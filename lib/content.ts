@@ -6,6 +6,7 @@ import { cache } from "react";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
+import { readingMinutes } from "./reading-time";
 import { slugify } from "./utils";
 
 export type Mode = "dev" | "production";
@@ -24,7 +25,7 @@ const frontmatterSchema = z.object({
   publish: z.boolean().default(false),
   draft: z.boolean().default(false),
   pinned: z.boolean().default(false),
-});
+}).refine((note) => !note.updated || note.updated >= note.date, { path: ["updated"], message: "updated must not be earlier than date" });
 
 const seriesSchema = z.object({ title: z.string(), description: z.string().optional() });
 
@@ -78,6 +79,8 @@ export type Note = Omit<z.infer<typeof frontmatterSchema>, "slug" | "lang"> & {
   /** Path relative to the content root, for error messages and compilation. */
   file: string;
   body: string;
+  /** Estimated minutes to read the body, 1 at least. */
+  readingMinutes: number;
   /** Lines before `body` in the file (frontmatter), to report file line numbers. */
   bodyLineOffset: number;
   series?: SeriesNav;
@@ -155,6 +158,7 @@ function readNote(root: string, path: string, inSeries = false): Entry {
       url,
       file,
       body: content,
+      readingMinutes: readingMinutes(content),
       bodyLineOffset: raw.split("\n").length - content.split("\n").length,
     },
     order,
@@ -192,9 +196,12 @@ function readSeries(root: string): { meta: SeriesMeta; entries: Entry[] }[] {
     });
 }
 
-/** Site-wide list order: pinned first, then newest first within each group. */
+/** When a note last changed: its `updated` day, else the day it was created. */
+export const modifiedAt = (note: Pick<Note, "date" | "updated">) => (note.updated ?? note.date).getTime();
+
+/** Site-wide list order: pinned first, then most recently changed first within each group. */
 function byPinnedThenDate(a: Note, b: Note) {
-  return Number(b.pinned) - Number(a.pinned) || b.date.getTime() - a.date.getTime();
+  return Number(b.pinned) - Number(a.pinned) || modifiedAt(b) - modifiedAt(a);
 }
 
 /** Each step number belongs to one step, and a step's language versions share it. */

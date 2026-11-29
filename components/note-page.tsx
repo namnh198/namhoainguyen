@@ -6,7 +6,7 @@ import { SeriesLabel, SeriesPager, SeriesSidebar } from "@/components/series-nav
 import { TagLinks } from "@/components/tag-links";
 import { TableOfContents } from "@/components/toc";
 import { MermaidDiagrams } from "@/components/mermaid-diagrams";
-import { DraftBadge, LangFlag, NoteDate } from "@/components/note-meta";
+import { DraftBadge, LangLabel, NoteDate, ReadingTime } from "@/components/note-meta";
 import { getContent, type Lang, staticParams } from "@/lib/content";
 import { renderNote } from "@/lib/markdown";
 import { SITE_NAME } from "@/lib/site";
@@ -64,9 +64,17 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
       <h1 data-pagefind-meta="title" className="font-heading text-4xl font-medium tracking-tight">
         {page.title}
       </h1>
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <NoteDate date={page.date} />
-        <LangFlag lang={page.lang} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        <span>
+          Created <NoteDate date={page.date} />
+        </span>
+        {page.updated && page.updated.getTime() !== page.date.getTime() && (
+          <span>
+            Updated <NoteDate date={page.updated} />
+          </span>
+        )}
+        <ReadingTime minutes={page.readingMinutes} />
+        <LangLabel note={page} />
         {page.draft && <DraftBadge />}
         {others.map((a) => (
           <Link key={a.lang} href={a.url} hrefLang={a.lang} className="underline underline-offset-4">

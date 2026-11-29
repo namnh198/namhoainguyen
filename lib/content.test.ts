@@ -141,6 +141,31 @@ test("pinned notes come first by date, then the rest by date", () => {
   ]);
 });
 
+test("notes sort by the day they were last updated, falling back to the day they were created", () => {
+  const root = fixture({
+    "notes/edited.md": note("title: A\ndate: 2026-01-01\nupdated: 2026-03-10"),
+    "notes/newest.md": note("title: B\ndate: 2026-03-01"),
+    "notes/older.md": note("title: C\ndate: 2026-01-15"),
+    "notes/pinned.md": note("title: D\ndate: 2026-01-01\npinned: true"),
+  });
+
+  expect(loadContent({ root, mode: "dev" }).notes.map((n) => n.slug)).toEqual(["pinned", "edited", "newest", "older"]);
+});
+
+test("updated is optional and may equal date, but not precede it", () => {
+  const ok = fixture({ "notes/a.md": note("title: A\ndate: 2026-01-01"), "notes/b.md": note("title: B\ndate: 2026-01-01\nupdated: 2026-01-01") });
+  const bad = fixture({ "notes/c.md": note("title: C\ndate: 2026-01-02\nupdated: 2026-01-01") });
+
+  expect(loadContent({ root: ok, mode: "dev" }).notes).toHaveLength(2);
+  expect(() => loadContent({ root: bad, mode: "dev" })).toThrow(/notes\/c\.md: invalid frontmatter[\s\S]*updated/);
+});
+
+test("each note carries its reading time in minutes", () => {
+  const root = fixture({ "notes/long.md": note("title: A\ndate: 2026-01-01", Array.from({ length: 450 }, () => "word").join(" ")) });
+
+  expect(loadContent({ root, mode: "dev" }).notes[0].readingMinutes).toBe(3);
+});
+
 const urls = (root: string, mode: "dev" | "production" = "dev") =>
   loadContent({ root, mode }).pages.map((p) => [p.url, p.lang]);
 
