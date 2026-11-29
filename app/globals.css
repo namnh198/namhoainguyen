@@ -117,6 +117,19 @@
 .prose :where(code):not(:where(pre code, .not-prose *))::after {
   content: none;
 }
+/* Anchor jumps and sticky sidebars stop below the sticky header (h-16 plus its border) with a little air. */
+html {
+  --below-header: calc(4rem + 1px + var(--space-4));
+  scroll-padding-top: var(--below-header);
+}
+
+/* Anchor jumps glide; Next turns it off for route changes (data-scroll-behavior in layout.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Wide tables scroll inside their own box instead of the page. */
 .prose :where(table):not(:where(.not-prose, .not-prose *)) {
   display: block;

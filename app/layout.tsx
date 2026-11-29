@@ -39,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-accent="blue"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${geist.variable} ${inter.variable} ${geistMono.variable} h-full antialiased`}
     >

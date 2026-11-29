@@ -87,7 +87,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   );
 
   const tocColumn = (
-    <aside className="hidden lg:sticky lg:top-8 lg:block lg:self-start">
+    <aside className="hidden lg:sticky lg:top-(--below-header) lg:block lg:self-start">
       <TableOfContents items={toc} />
     </aside>
   );
@@ -105,7 +105,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
       lang={page.lang}
       className="page-container grid flex-1 gap-10 py-12 md:grid-cols-[13rem_1fr] lg:grid-cols-[13rem_1fr_13rem]"
     >
-      <aside className="md:sticky md:top-8 md:self-start">
+      <aside className="md:sticky md:top-(--below-header) md:self-start">
         <SeriesSidebar page={page} />
       </aside>
       {article}

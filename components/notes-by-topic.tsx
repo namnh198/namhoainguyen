@@ -39,7 +39,6 @@ export function NotesByTopic({ groups }: { groups: TopicGroup[] }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0 : motionTokens.duration.exit } }}
               transition={reduce ? { duration: 0 } : motionTokens.spring.smooth}
-              className="scroll-mt-20"
             >
               <div className="mb-4 flex items-baseline justify-between gap-4">
                 <h2 id={`topic-${group.slug}`} className="text-xl font-medium">
