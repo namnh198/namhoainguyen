@@ -20,9 +20,11 @@ const inter = Inter({
   subsets: ["latin", "vietnamese"],
 });
 
+// Only code blocks use it, so it loads when a page needs it instead of competing with the first paint on every page.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "vietnamese"],
+  preload: false,
 });
 
 export const metadata: Metadata = {

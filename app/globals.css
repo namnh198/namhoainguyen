@@ -117,6 +117,12 @@
 .prose :where(code):not(:where(pre code, .not-prose *))::after {
   content: none;
 }
+/* Arc's --text-muted (neutral-7) is about 4.1:1 on white, under WCAG AA's 4.5:1 for small text such as the footer copyright.
+   One step darker gives about 5:1. Dark mode keeps Arc's own value (its selector is more specific). */
+:root {
+  --text-muted: oklch(54% 0 0);
+}
+
 /* Anchor jumps and sticky sidebars stop below the sticky header (h-16 plus its border) with a little air. */
 html {
   --below-header: calc(4rem + 1px + var(--space-4));
