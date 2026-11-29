@@ -75,10 +75,11 @@ export function SearchDialog({ open, onOpenChange: setOpen }: { open: boolean; o
   const shown = query.trim() ? results : [];
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Search notes" description="Search all notes">
-      <Command shouldFilter={false}>
+    <CommandDialog open={open} onOpenChange={setOpen} title="Search notes" description="Search all notes" className="sm:max-w-150">
+      <Command shouldFilter={false} loop>
         <CommandInput placeholder="Search notes…" value={query} onValueChange={setQuery} />
-        <CommandList>
+        {/* The input sits in 4px of padding; the list gets the same sides and a little air above the first result. */}
+        <CommandList className="p-1 pt-2">
           <CommandEmpty>
             {error === "no-index"
               ? "Search index not built. Run `npm run build && npm run preview` to try search."

@@ -19,7 +19,7 @@ const SOCIALS = [
 /** `year` comes from the server so the build and the browser render the same text. */
 export function SiteFooter({ year }: { year: number }) {
   return (
-    <div className="mx-auto w-full max-w-[1200px]">
+    <div className="mx-auto w-full max-w-300">
       <ClientLinks>
         <ArcSiteFooter
           variant="minimal"
