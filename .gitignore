@@ -42,3 +42,6 @@ next-env.d.ts
 
 # generated note images (lib/rehype-images.ts)
 /public/_img/
+
+# wrangler dev local state (npm run preview)
+/.wrangler/

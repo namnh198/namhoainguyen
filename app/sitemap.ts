@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => `${SITE_URL}${path}`;
   return [
     { url: url("/") },
+    { url: url("/notes") },
     { url: url("/series") },
     { url: url("/bookmarks") },
     { url: url("/about") },

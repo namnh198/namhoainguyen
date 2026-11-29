@@ -23,7 +23,7 @@ export default async function BookmarksPage() {
   const tags = [...new Set(bookmarks.flatMap((b) => b.tags))].sort();
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12">
+    <main className="page-container flex-1 py-12">
       <h1 className="font-heading text-4xl font-medium tracking-tight">Bookmarks</h1>
       <p className="mt-2 text-muted-foreground">Tools, books and browser extensions I use.</p>
       <BookmarkList groups={groups} tags={tags} />

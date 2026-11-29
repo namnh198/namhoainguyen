@@ -90,7 +90,7 @@ test("duplicate URLs throw even when one note is unpublished", () => {
   expect(() => loadContent({ root, mode: "production" })).toThrow(/duplicate URL "\/setup"/);
 });
 
-test.each(["vi", "series", "tags", "about", "bookmarks", "search"])("reserved slug %s throws", (slug) => {
+test.each(["vi", "series", "tags", "notes", "about", "bookmarks", "search"])("reserved slug %s throws", (slug) => {
   const root = fixture({ [`notes/${slug}.md`]: note("title: A\ndate: 2026-01-01") });
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(`notes/${slug}.md: slug "${slug}" is reserved`);
@@ -449,6 +449,41 @@ test("author is only allowed on books", () => {
   const root = fixture({ "bookmarks.yaml": "- name: X\n  url: https://a.com\n  type: tool\n  author: Someone\n" });
 
   expect(() => loadContent({ root, mode: "dev" })).toThrow(/entry 1 \("X"\)[\s\S]*author/);
+});
+
+test("about.yaml gives the stack groups and projects, with defaults", () => {
+  const root = fixture({
+    "about.yaml": `
+stack:
+  - group: Frontend
+    items: [React, Next.js]
+projects:
+  - name: lodev
+    description: Local PHP environments.
+    stack: [Go]
+    href: https://github.com/namnh198/lodev
+  - name: Site
+    description: This site.
+`,
+  });
+
+  expect(loadContent({ root, mode: "production" }).about).toEqual({
+    stack: [{ group: "Frontend", items: ["React", "Next.js"] }],
+    projects: [
+      { name: "lodev", description: "Local PHP environments.", stack: ["Go"], href: "https://github.com/namnh198/lodev" },
+      { name: "Site", description: "This site.", stack: [] },
+    ],
+  });
+});
+
+test("no about file means no stack and no projects", () => {
+  expect(loadContent({ root: fixture({}), mode: "dev" }).about).toEqual({ stack: [], projects: [] });
+});
+
+test("an invalid about.yaml throws naming the field", () => {
+  const root = fixture({ "about.yaml": "projects:\n  - name: Bad\n    description: X\n    href: not-a-url\n" });
+
+  expect(() => loadContent({ root, mode: "dev" })).toThrow(/about\.yaml is invalid[\s\S]*projects/);
 });
 
 test("bodyLineOffset counts the frontmatter lines before the body", () => {

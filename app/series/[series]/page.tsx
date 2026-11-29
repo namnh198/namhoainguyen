@@ -27,7 +27,7 @@ export default async function SeriesPage({ params }: PageProps<"/series/[series]
   if (!series) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
+    <main className="page-container flex-1 py-12">
       <h1 className="font-heading text-4xl font-medium tracking-tight">{series.title}</h1>
       {series.description && <p className="mt-2 text-muted-foreground">{series.description}</p>}
       <ol className="mt-8 list-decimal space-y-2 pl-6">

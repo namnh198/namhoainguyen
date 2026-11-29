@@ -21,7 +21,7 @@ export function LangFlag({ lang }: { lang: Lang }) {
 }
 
 /** "EN · VI" for bilingual notes, else the flag for non-English ones. */
-export function LangLabel({ note }: { note: Note }) {
+export function LangLabel({ note }: { note: Pick<Note, "alternates" | "lang"> }) {
   if (note.alternates.length < 2) return <LangFlag lang={note.lang} />;
   return <Badge variant="secondary">{note.alternates.map((a) => a.lang.toUpperCase()).join(" · ")}</Badge>;
 }

@@ -94,7 +94,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
 
   if (!page.series) {
     return (
-      <main lang={page.lang} className="mx-auto grid w-full max-w-5xl flex-1 gap-10 px-4 py-12 lg:grid-cols-[1fr_13rem]">
+      <main lang={page.lang} className="page-container grid flex-1 gap-10 py-12 lg:grid-cols-[1fr_13rem]">
         {article}
         {tocColumn}
       </main>
@@ -103,7 +103,7 @@ export async function NotePage({ lang, slug }: { lang: Lang; slug: string }) {
   return (
     <main
       lang={page.lang}
-      className="mx-auto grid w-full max-w-7xl flex-1 gap-10 px-4 py-12 md:grid-cols-[13rem_1fr] lg:grid-cols-[13rem_1fr_13rem]"
+      className="page-container grid flex-1 gap-10 py-12 md:grid-cols-[13rem_1fr] lg:grid-cols-[13rem_1fr_13rem]"
     >
       <aside className="md:sticky md:top-8 md:self-start">
         <SeriesSidebar page={page} />

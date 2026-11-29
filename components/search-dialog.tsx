@@ -1,10 +1,8 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandDialog,
@@ -26,8 +24,8 @@ const PAGEFIND_URL = "/pagefind/pagefind.js";
 /** Pagefind URLs end in `.html` (file names in the export); site URLs don't. */
 const pageUrl = (url: string) => url.replace(/\.html$/, "");
 
-export function SearchDialog() {
-  const [open, setOpen] = useState(false);
+/** Controlled so the header's Search action can open it; ⌘K / Ctrl+K toggles it from anywhere. */
+export function SearchDialog({ open, onOpenChange: setOpen }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [error, setError] = useState<"no-index" | "failed" | null>(null);
@@ -38,12 +36,12 @@ export function SearchDialog() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        setOpen((value) => !value);
+        setOpen(!open);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open, setOpen]);
 
   useEffect(() => {
     if (!open || !query.trim()) return;
@@ -77,52 +75,39 @@ export function SearchDialog() {
   const shown = query.trim() ? results : [];
 
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="pointer-coarse:size-11"
-        aria-label="Search"
-        aria-keyshortcuts="Meta+K Control+K"
-        title="Search (⌘K / Ctrl+K)"
-        onClick={() => setOpen(true)}
-      >
-        <SearchIcon />
-      </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} title="Search notes" description="Search all notes">
-        <Command shouldFilter={false}>
-          <CommandInput placeholder="Search notes…" value={query} onValueChange={setQuery} />
-          <CommandList>
-            <CommandEmpty>
-              {error === "no-index"
-                ? "Search index not built. Run `npm run build && npm run preview` to try search."
-                : error === "failed"
-                  ? "Search failed. Try again."
-                  : query.trim()
-                  ? "No results."
-                  : "Type to search."}
-            </CommandEmpty>
-            {shown.map((result) => (
-              <CommandItem
-                key={result.id}
-                value={result.id}
-                onSelect={() => {
-                  setOpen(false);
-                  router.push(result.url);
-                }}
-                className="flex-col items-start gap-1"
-              >
-                <span className="font-medium">{result.title}</span>
-                {/* Pagefind escapes page text; the excerpt only adds <mark> around matches. */}
-                <span
-                  className="line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-medium [&_mark]:text-foreground"
-                  dangerouslySetInnerHTML={{ __html: result.excerpt }}
-                />
-              </CommandItem>
-            ))}
-          </CommandList>
-        </Command>
-      </CommandDialog>
-    </>
+    <CommandDialog open={open} onOpenChange={setOpen} title="Search notes" description="Search all notes">
+      <Command shouldFilter={false}>
+        <CommandInput placeholder="Search notes…" value={query} onValueChange={setQuery} />
+        <CommandList>
+          <CommandEmpty>
+            {error === "no-index"
+              ? "Search index not built. Run `npm run build && npm run preview` to try search."
+              : error === "failed"
+                ? "Search failed. Try again."
+                : query.trim()
+                ? "No results."
+                : "Type to search."}
+          </CommandEmpty>
+          {shown.map((result) => (
+            <CommandItem
+              key={result.id}
+              value={result.id}
+              onSelect={() => {
+                setOpen(false);
+                router.push(result.url);
+              }}
+              className="flex-col items-start gap-1"
+            >
+              <span className="font-medium">{result.title}</span>
+              {/* Pagefind escapes page text; the excerpt only adds <mark> around matches. */}
+              <span
+                className="line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-medium [&_mark]:text-foreground"
+                dangerouslySetInnerHTML={{ __html: result.excerpt }}
+              />
+            </CommandItem>
+          ))}
+        </CommandList>
+      </Command>
+    </CommandDialog>
   );
 }

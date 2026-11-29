@@ -1,24 +1,12 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { Button } from "@/components/ui/button";
+import { ThemeSwitch } from "@/components/arc/theme-switch/theme-switch";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
-  // Both icons are rendered and swapped via CSS, so server and client markup match.
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="pointer-coarse:size-11"
-      aria-label="Toggle dark mode"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-    >
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
-    </Button>
-  );
+  // resolvedTheme is undefined on the server; ThemeSwitch swaps its icon in place once the stored theme arrives.
+  return <ThemeSwitch iconOnly theme={resolvedTheme === "dark" ? "dark" : "light"} onThemeChange={(next) => setTheme(next)} />;
 }

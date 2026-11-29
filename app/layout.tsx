@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
 import { Analytics } from "@/components/analytics";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/components/arc/foundation.css";
@@ -49,7 +50,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
         >
           <SiteHeader />
-          {children}
+          {/* A size container as wide as Arc's header (scrollbar excluded), so page gutters switch at the same width. */}
+          <div className="@container/page flex flex-1 flex-col">{children}</div>
+          <SiteFooter year={new Date().getFullYear()} />
         </ThemeProvider>
         <Analytics />
       </body>

@@ -26,7 +26,7 @@ export default async function TagPage({ params }: PageProps<"/tags/[tag]">) {
   if (!tag) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12">
+    <main className="page-container flex-1 py-12">
       <h1 className="font-heading text-4xl font-medium tracking-tight">#{tag.name}</h1>
       <div className="mt-8">
         <NoteList notes={tag.notes} />

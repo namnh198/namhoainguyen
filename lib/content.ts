@@ -6,13 +6,15 @@ import { cache } from "react";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
+import { slugify } from "./utils";
+
 export type Mode = "dev" | "production";
 
 /**
  * Top-level routes a note slug must not shadow. Add new top-level routes here.
  * The `.xml` entries cannot be produced by the slug rules today; kept so the list mirrors the routes.
  */
-const RESERVED_SLUGS = new Set(["vi", "series", "tags", "about", "bookmarks", "search", "rss.xml", "sitemap.xml"]);
+const RESERVED_SLUGS = new Set(["vi", "series", "tags", "notes", "about", "bookmarks", "search", "rss.xml", "sitemap.xml"]);
 
 const frontmatterSchema = z.object({
   title: z.string(),
@@ -45,6 +47,16 @@ const bookmarkSchema = z
   .refine((b) => !b.author || b.type === "book", { message: "author is only allowed on books", path: ["author"] });
 
 export type Bookmark = z.infer<typeof bookmarkSchema>;
+
+const aboutSchema = z.object({
+  stack: z.array(z.object({ group: z.string(), items: z.array(z.string()) })).default([]),
+  projects: z
+    .array(z.object({ name: z.string(), description: z.string(), stack: z.array(z.string()).default([]), href: z.url().optional() }))
+    .default([]),
+});
+
+/** The About page's tech stack groups and projects, from `about.yaml`. */
+export type About = z.infer<typeof aboutSchema>;
 
 export type Lang = "en" | "vi";
 
@@ -88,20 +100,11 @@ export type ContentIndex = {
   resolveLink: (target: string, fromLang: Lang) => string | undefined;
   /** Entries of `bookmarks.yaml`, in file order. */
   bookmarks: Bookmark[];
+  /** `about.yaml`: empty lists when the file is missing. */
+  about: About;
 };
 
 export type Tag = { slug: string; name: string; notes: Note[] };
-
-/** "Docker Basics" -> "docker-basics"; strips Vietnamese diacritics. */
-export function slugify(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 function listFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -297,7 +300,15 @@ export function loadContent({ root, mode }: { root: string; mode: Mode }): Conte
     series: series.sort((a, b) => a.title.localeCompare(b.title)),
     resolveLink,
     bookmarks: readBookmarks(root),
+    about: readAbout(root),
   };
+}
+
+function readAbout(root: string): About {
+  const path = join(root, "about.yaml");
+  const parsed = aboutSchema.safeParse(existsSync(path) ? (parseYaml(readFileSync(path, "utf8")) ?? {}) : {});
+  if (parsed.success) return parsed.data;
+  throw new Error(`about.yaml is invalid\n${z.prettifyError(parsed.error)}`);
 }
 
 function readBookmarks(root: string): Bookmark[] {

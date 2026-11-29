@@ -44,6 +44,18 @@
   --radius: var(--radius-control);
 }
 
+/* The one page container. Matches the inner width and gutter of Arc's site header, so every left edge lines up. */
+@utility page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+  /* Arc's header narrows its gutter below 760px of its own width; the `page` container (layout.tsx) measures the same width. */
+  @container page (max-width: 759px) {
+    padding-inline: var(--space-4);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

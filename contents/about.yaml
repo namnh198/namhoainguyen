@@ -1,0 +1,16 @@
+# The About page: tech stack groups and projects. Checked at build time (lib/content.ts).
+stack:
+  - group: Frontend
+    items: [TypeScript, React, Next.js, Tailwind CSS]
+  - group: Backend
+    items: [PHP, Magento 2, Node.js, MySQL]
+  - group: Tools and infrastructure
+    items: [Docker, Git, Linux, macOS, Cloudflare]
+
+projects:
+  - name: namhoainguyen.com
+    description: This site. A static Next.js site built from Markdown and MDX, with Obsidian-style links, Pagefind search and notes in English and Vietnamese.
+    stack: [Next.js, MDX, Pagefind, Cloudflare]
+  - name: lodev
+    description: Creating and Managing local PHP development environments with Docker.
+    stack: [Go, Bash, Docker]
