@@ -13,7 +13,7 @@ projects:
   - name: namhoainguyen.com
     description: This site. A static Next.js site built from Markdown and MDX, with Obsidian-style links, Pagefind search and notes in English and Vietnamese.
     stack: [Next.js, MDX, Pagefind, Cloudflare]
-    github_url: https://github.com/namnh198/namhoainguyen.com
+    github_url: https://github.com/namnh198/namhoainguyen
   - name: lodev
     description: Creating and Managing local PHP development environments with Docker.
     stack: [Go, Bash, Docker]
