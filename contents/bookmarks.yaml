@@ -1,0 +1,71 @@
+- name: ChatGPT
+  url: https://chatgpt.com/
+  type: tool
+  description: OpenAI's AI chat assistant
+  tags: [ai, productivity]
+
+- name: Github Copilot
+  url: https://github.com/features/copilot
+  type: tool
+  description: AI pair programmer inside the editor
+  tags: [ai, coding]
+
+- name: Claude
+  url: https://claude.ai/
+  type: tool
+  description: Anthropic's AI assistant for writing, research and code
+  tags: [ai, productivity]
+
+- name: OrbStack
+  url: https://orbstack.dev
+  type: tool
+  description: Fast Docker and Linux VMs on macOS
+  tags: [docker, macos]
+
+- name: PHPStorm
+  url: https://www.jetbrains.com/phpstorm/
+  type: tool
+  description: PHP IDE for developing
+  tags: [coding, ide]
+
+- name: Visual Studio Code
+  url: https://code.visualstudio.com/
+  type: tool
+  description: Lightweight, extensible code editor
+  tags: [coding, ide]
+
+- name: Bitwarden
+  url: https://bitwarden.com/
+  type: tool
+  description: Open-source password manager
+  tags: [security, productivity]
+
+- name: Termius
+  url: https://termius.com/
+  type: tool
+  description: SSH client with synced hosts across devices
+  tags: [terminal, devops]
+
+- name: Google Translate
+  url: https://translate.google.com/
+  type: extension
+  description: Translate selected text or whole pages in the browser
+  tags: [productivity, language]
+
+- name: Wappalyzer
+  url: https://www.wappalyzer.com/
+  type: extension
+  description: Identify website technologies effortlessly.
+  tags: [web, devtools]
+
+- name: J2TEAM Security
+  url: https://j2team.org/
+  type: extension
+  description: Security toolkit extension by J2TEAM
+  tags: [security, web]
+
+- name: Claude in Chrome
+  url: https://claude.com/claude-in-chrome
+  type: extension
+  description: Let Claude read and act on web pages in your browser
+  tags: [ai, productivity]
