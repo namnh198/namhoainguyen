@@ -11,6 +11,16 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Opening the dev server on another domain
+
+Next blocks dev resources (HMR) from any hostname other than `localhost`, so behind a local domain (for example lodev's `https://namhoainguyen.test`) the page never hydrates: no hero text, no animation. List your dev hostnames in `.env.local` (git-ignored), hostnames only, no scheme or port, comma separated:
+
+```bash
+ALLOWED_DEV_ORIGINS=namhoainguyen.test
+```
+
+Restart `next dev` after changing it; Next reloads the env file but not `next.config.ts`.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -27,6 +27,8 @@ generateMdxModules();
 
 const nextConfig: NextConfig = {
   output: "export",
+  // Next 16 blocks dev resources (HMR) from other hostnames, so the page never hydrates behind a dev domain.
+  allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "").split(",").map((host) => host.trim()).filter(Boolean),
   turbopack: {
     rules: {
       "*.css": {
