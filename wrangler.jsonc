@@ -5,7 +5,7 @@
   // Preview URLs (<version>-<name>.<subdomain>.workers.dev) stay on for checking a version before it goes live.
   "workers_dev": false,
   "preview_urls": true,
-  // Static assets only: `npm run build` writes the site and its Pagefind index to out/.
+  // Static assets only: `pnpm run build` writes the site and its Pagefind index to out/.
   "assets": {
     "directory": "./out",
     // Serves /x from x.html, matching the site's links and search result URLs.

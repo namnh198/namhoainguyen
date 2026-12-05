@@ -5,13 +5,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -40,8 +35,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 Search uses [Pagefind](https://pagefind.app), which indexes the static export after `next build`. There is no index in `next dev`, so the search dialog says so. To try search locally:
 
 ```bash
-npm run build     # next build, then pagefind indexes out/
-npm run preview   # serves out/ with the index at http://localhost:1414
+pnpm run build     # next build, then pagefind indexes out/
+pnpm run preview   # serves out/ with the index at http://localhost:1414
 ```
 
 ## Deploy (Cloudflare Workers)
@@ -50,8 +45,8 @@ The site is a static export served by Cloudflare Workers static assets (`wrangle
 
 1. Push the repo to GitHub.
 2. Cloudflare dashboard → Workers & Pages → Create → Import a repository → pick the repo.
-   - Build command: `npm run build`
-   - Deploy command: `npx wrangler deploy`
+   - Build command: `pnpm run build`
+   - Deploy command: `pnpm exec wrangler deploy`
    - Production branch: `main` (other branches get preview URLs)
 3. Worker → Settings → Domains & Routes → Add → Custom domain → `namhoainguyen.com`.
 4. Web Analytics: Cloudflare dashboard → Web Analytics → Add a site → copy the token, then add the build variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` (Worker → Settings → Build → Variables) and redeploy.

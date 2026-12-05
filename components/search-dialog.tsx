@@ -71,7 +71,7 @@ export function SearchDialog({ open, onOpenChange: setOpen }: { open: boolean; o
         <CommandList className="p-1 pt-2">
           <CommandEmpty>
             {error === "no-index"
-              ? "Search index not built. Run `npm run build && npm run preview` to try search."
+              ? "Search index not built. Run `pnpm run build && pnpm run preview` to try search."
               : error === "failed"
                 ? "Search failed. Try again."
                 : query.trim()
