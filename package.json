@@ -2,7 +2,13 @@
   "name": "namhoainguyen",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@12.26.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.0.0",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build && pagefind --site out",

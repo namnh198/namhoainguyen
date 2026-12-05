@@ -5,7 +5,7 @@ Personal notes site, built as a static export with Next.js 16 (Turbopack), React
 ## Requirements
 
 - Node 24 (see `.node-version`).
-- pnpm 12.26.0 (pinned by `packageManager` in `package.json`).
+- pnpm 12.x (enforced by `devEngines.packageManager` in `package.json`; npm and other majors are rejected).
 - Network access for the build: Google Fonts and bookmark favicons are fetched at build time.
 
 ## Getting started
